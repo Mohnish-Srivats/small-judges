@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Secrets
+.env
+
+# AgentPex LLM cache
+llm_cache.db
+
+# Large data (keep folder structure via .gitkeep)
+data/raw/*
+!data/raw/.gitkeep
+
+.DS_Store
