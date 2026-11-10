@@ -3,6 +3,7 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+small_judges/
 
 # Secrets
 .env
@@ -15,3 +16,11 @@ data/raw/*
 !data/raw/.gitkeep
 
 .DS_Store
+
+# Planning / Claude notes: keep local, only README.md is committed (root level only;
+# third_party/agentpex/VENDORED.md stays tracked for license provenance)
+/*.md
+!/README.md
+
+# Local reference docs
+*.pdf

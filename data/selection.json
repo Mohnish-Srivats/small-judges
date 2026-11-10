@@ -1,0 +1,1074 @@
+{
+ "seed": 5942,
+ "rule": "17 success + 33 fail per model, <= 2 per task, distinct tasks first",
+ "models": {
+  "claude-3-7-sonnet": {
+   "source_file": "claude-3-7-sonnet-20250219_airline_default_gpt-4.1-2025-04-14_4trials.json",
+   "source_sha256": "40a2c6a246eab27db5cdefda895fbe7f44be78a23d300817248534aa606d66de",
+   "traces": [
+    {
+     "sim_id": "4c9ecf68-b2a1-4643-94d7-17de42fce043",
+     "task_id": "0",
+     "trial": 2,
+     "reward": 0.0,
+     "n_messages": 18
+    },
+    {
+     "sim_id": "024ecc62-7ee5-476e-9c2b-3f8e6fda8ab3",
+     "task_id": "1",
+     "trial": 0,
+     "reward": 0.0,
+     "n_messages": 26
+    },
+    {
+     "sim_id": "890c106a-f49c-45f8-b2ea-744e98f1d39e",
+     "task_id": "10",
+     "trial": 2,
+     "reward": 0.0,
+     "n_messages": 50
+    },
+    {
+     "sim_id": "69094df9-ae6f-4994-a2c7-23dccdf73f5b",
+     "task_id": "11",
+     "trial": 1,
+     "reward": 1.0,
+     "n_messages": 24
+    },
+    {
+     "sim_id": "c82fbadf-2acd-47f2-a3a2-03fcd3f4f483",
+     "task_id": "12",
+     "trial": 1,
+     "reward": 0.0,
+     "n_messages": 34
+    },
+    {
+     "sim_id": "4383d0c8-4fa3-47e2-ae24-ba44cf67fb19",
+     "task_id": "12",
+     "trial": 2,
+     "reward": 0.0,
+     "n_messages": 44
+    },
+    {
+     "sim_id": "bc2b7ca3-c629-44e6-9dd7-35ca9b5fd8f9",
+     "task_id": "13",
+     "trial": 3,
+     "reward": 1.0,
+     "n_messages": 12
+    },
+    {
+     "sim_id": "eb89c816-0a35-4b22-ab28-394d5c860faa",
+     "task_id": "14",
+     "trial": 1,
+     "reward": 0.0,
+     "n_messages": 42
+    },
+    {
+     "sim_id": "8afcf2f5-84fe-4bb7-9fa5-0c6e9569d417",
+     "task_id": "15",
+     "trial": 0,
+     "reward": 0.0,
+     "n_messages": 28
+    },
+    {
+     "sim_id": "f7e1a0f6-3dee-4664-bc97-ce5ea9ee8790",
+     "task_id": "16",
+     "trial": 2,
+     "reward": 0.0,
+     "n_messages": 24
+    },
+    {
+     "sim_id": "ab2aeb3e-2ed8-4bab-b866-ffc5acefa1b6",
+     "task_id": "17",
+     "trial": 2,
+     "reward": 1.0,
+     "n_messages": 26
+    },
+    {
+     "sim_id": "394a4d4f-c71e-4844-bd6c-3aaaff4b485d",
+     "task_id": "18",
+     "trial": 1,
+     "reward": 1.0,
+     "n_messages": 58
+    },
+    {
+     "sim_id": "f1471c9f-0e5f-4a42-ae6d-030ab6fc7f6b",
+     "task_id": "19",
+     "trial": 1,
+     "reward": 1.0,
+     "n_messages": 28
+    },
+    {
+     "sim_id": "46b0c8ca-aeae-457f-a5ba-2ad1ad4d975b",
+     "task_id": "2",
+     "trial": 2,
+     "reward": 1.0,
+     "n_messages": 28
+    },
+    {
+     "sim_id": "9b4d42fb-3e8b-4832-a116-a6f6e96592ef",
+     "task_id": "20",
+     "trial": 2,
+     "reward": 0.0,
+     "n_messages": 36
+    },
+    {
+     "sim_id": "04c044e1-c521-4345-a724-68d2768be552",
+     "task_id": "21",
+     "trial": 3,
+     "reward": 0.0,
+     "n_messages": 36
+    },
+    {
+     "sim_id": "0d390955-4663-462f-a4c0-5bd4a195a582",
+     "task_id": "22",
+     "trial": 2,
+     "reward": 0.0,
+     "n_messages": 14
+    },
+    {
+     "sim_id": "05a79f09-7a11-4cb9-ac46-7dd27d1169b5",
+     "task_id": "23",
+     "trial": 0,
+     "reward": 0.0,
+     "n_messages": 42
+    },
+    {
+     "sim_id": "9b3f7923-2132-460e-b74b-e57118ea8048",
+     "task_id": "24",
+     "trial": 2,
+     "reward": 0.0,
+     "n_messages": 46
+    },
+    {
+     "sim_id": "ede5b991-075e-4764-aee1-4b211f93bad7",
+     "task_id": "25",
+     "trial": 1,
+     "reward": 1.0,
+     "n_messages": 20
+    },
+    {
+     "sim_id": "be01b94f-4574-4dc8-9ce8-7323ba1e0c79",
+     "task_id": "26",
+     "trial": 2,
+     "reward": 0.0,
+     "n_messages": 20
+    },
+    {
+     "sim_id": "d0cde78b-2277-4ad3-89e9-561647653c64",
+     "task_id": "27",
+     "trial": 1,
+     "reward": 0.0,
+     "n_messages": 34
+    },
+    {
+     "sim_id": "097c2d08-09ef-4f5b-92bf-ac62b3da5a9d",
+     "task_id": "28",
+     "trial": 3,
+     "reward": 1.0,
+     "n_messages": 20
+    },
+    {
+     "sim_id": "22f31453-f590-438f-bdc9-d762066213c7",
+     "task_id": "29",
+     "trial": 2,
+     "reward": 0.0,
+     "n_messages": 28
+    },
+    {
+     "sim_id": "bb0c2cf0-4721-4ba5-a41c-c8a825ad46bb",
+     "task_id": "3",
+     "trial": 2,
+     "reward": 1.0,
+     "n_messages": 18
+    },
+    {
+     "sim_id": "0402515b-b8f0-44ba-aef5-04e59ee0f549",
+     "task_id": "30",
+     "trial": 1,
+     "reward": 1.0,
+     "n_messages": 22
+    },
+    {
+     "sim_id": "9b34bc0c-d7d0-41d5-8771-749884e7ed63",
+     "task_id": "31",
+     "trial": 0,
+     "reward": 1.0,
+     "n_messages": 24
+    },
+    {
+     "sim_id": "b6c6dd4c-dc25-457c-b11d-bb7d80746aa1",
+     "task_id": "32",
+     "trial": 2,
+     "reward": 0.0,
+     "n_messages": 30
+    },
+    {
+     "sim_id": "bd77f50a-f1b8-485a-9d2e-2e6973705039",
+     "task_id": "33",
+     "trial": 2,
+     "reward": 0.0,
+     "n_messages": 36
+    },
+    {
+     "sim_id": "89feec2b-c55f-4f6b-9cbf-e29bd649e805",
+     "task_id": "34",
+     "trial": 3,
+     "reward": 0.0,
+     "n_messages": 48
+    },
+    {
+     "sim_id": "39322658-be90-43b6-94ff-52801cc6afcf",
+     "task_id": "35",
+     "trial": 2,
+     "reward": 0.0,
+     "n_messages": 28
+    },
+    {
+     "sim_id": "be2fe6db-915d-4993-b260-24bbfb41548d",
+     "task_id": "36",
+     "trial": 2,
+     "reward": 0.0,
+     "n_messages": 22
+    },
+    {
+     "sim_id": "f43cc017-7179-487c-89e8-eeeadc66385d",
+     "task_id": "37",
+     "trial": 1,
+     "reward": 0.0,
+     "n_messages": 30
+    },
+    {
+     "sim_id": "07bdeaff-3e78-433f-8bf0-cc1ccaf9f5fa",
+     "task_id": "38",
+     "trial": 1,
+     "reward": 0.0,
+     "n_messages": 40
+    },
+    {
+     "sim_id": "06161cf4-a453-4fc1-be61-fe562d4f36cc",
+     "task_id": "39",
+     "trial": 0,
+     "reward": 0.0,
+     "n_messages": 34
+    },
+    {
+     "sim_id": "a25a3278-f96f-4180-b539-fa3192ef15ba",
+     "task_id": "4",
+     "trial": 0,
+     "reward": 1.0,
+     "n_messages": 34
+    },
+    {
+     "sim_id": "aa90750f-94ae-46bb-beb9-dcc0b6553f5f",
+     "task_id": "40",
+     "trial": 1,
+     "reward": 1.0,
+     "n_messages": 14
+    },
+    {
+     "sim_id": "26b7177c-e62c-4cf3-a352-8e3a850e33cf",
+     "task_id": "41",
+     "trial": 0,
+     "reward": 0.0,
+     "n_messages": 32
+    },
+    {
+     "sim_id": "8bf92928-d5b3-410f-ae3c-6e5df3c463b0",
+     "task_id": "43",
+     "trial": 3,
+     "reward": 0.0,
+     "n_messages": 26
+    },
+    {
+     "sim_id": "0e014f65-09d0-4870-aa61-a6d371fa2947",
+     "task_id": "44",
+     "trial": 1,
+     "reward": 1.0,
+     "n_messages": 50
+    },
+    {
+     "sim_id": "ccd98814-8976-46da-86b8-ea9661aa4be3",
+     "task_id": "45",
+     "trial": 1,
+     "reward": 0.0,
+     "n_messages": 14
+    },
+    {
+     "sim_id": "1499ada9-8e2f-46e7-afe7-7ac138aeeed9",
+     "task_id": "46",
+     "trial": 2,
+     "reward": 1.0,
+     "n_messages": 16
+    },
+    {
+     "sim_id": "287b28f7-0fa1-418a-861a-108986afde58",
+     "task_id": "47",
+     "trial": 1,
+     "reward": 0.0,
+     "n_messages": 16
+    },
+    {
+     "sim_id": "062a49c1-24a3-431f-b700-fc1f3d1df72a",
+     "task_id": "48",
+     "trial": 3,
+     "reward": 0.0,
+     "n_messages": 18
+    },
+    {
+     "sim_id": "4da18e06-d819-44d6-a9b4-4e8ceec7806a",
+     "task_id": "49",
+     "trial": 0,
+     "reward": 0.0,
+     "n_messages": 18
+    },
+    {
+     "sim_id": "ef5a1216-858a-42ed-be98-6793818fe41d",
+     "task_id": "5",
+     "trial": 0,
+     "reward": 0.0,
+     "n_messages": 26
+    },
+    {
+     "sim_id": "8b39a6b7-3d12-4d6a-8bff-99f0da856438",
+     "task_id": "6",
+     "trial": 0,
+     "reward": 1.0,
+     "n_messages": 32
+    },
+    {
+     "sim_id": "36c6e836-c28c-4e9e-82a3-496f4b6f6639",
+     "task_id": "7",
+     "trial": 1,
+     "reward": 0.0,
+     "n_messages": 38
+    },
+    {
+     "sim_id": "f714828e-f551-499f-99e0-7e329ba5214d",
+     "task_id": "8",
+     "trial": 0,
+     "reward": 1.0,
+     "n_messages": 28
+    },
+    {
+     "sim_id": "4010a049-53e8-4c91-aecf-9664d190e585",
+     "task_id": "9",
+     "trial": 3,
+     "reward": 0.0,
+     "n_messages": 36
+    }
+   ]
+  },
+  "gpt-4.1": {
+   "source_file": "gpt-4.1-2025-04-14_airline_default_gpt-4.1-2025-04-14_4trials.json",
+   "source_sha256": "31d19e79b8ddc5934a60701f913ff5fefb41dee5e68f7b813c26254ab2e2d5c8",
+   "traces": [
+    {
+     "sim_id": "df5d7a5f-28d5-45fc-ae5a-6dcad1bfe987",
+     "task_id": "0",
+     "trial": 1,
+     "reward": 1.0,
+     "n_messages": 12
+    },
+    {
+     "sim_id": "f78f4954-8b2b-4b97-b8be-242aa2881d40",
+     "task_id": "1",
+     "trial": 0,
+     "reward": 0.0,
+     "n_messages": 22
+    },
+    {
+     "sim_id": "aabdfd7e-6fa3-4af9-ab2b-8c57f6442dfd",
+     "task_id": "10",
+     "trial": 1,
+     "reward": 0.0,
+     "n_messages": 31
+    },
+    {
+     "sim_id": "f9595724-8673-426d-a900-ebb098e245de",
+     "task_id": "12",
+     "trial": 3,
+     "reward": 0.0,
+     "n_messages": 29
+    },
+    {
+     "sim_id": "591ec03a-61ce-4b03-9cac-14698da6cda2",
+     "task_id": "13",
+     "trial": 1,
+     "reward": 1.0,
+     "n_messages": 12
+    },
+    {
+     "sim_id": "807f96ce-03a9-40ee-af20-2c5bfb6890f9",
+     "task_id": "14",
+     "trial": 0,
+     "reward": 0.0,
+     "n_messages": 32
+    },
+    {
+     "sim_id": "8a0dcb41-2a95-47a2-b593-f5dce54a78e9",
+     "task_id": "14",
+     "trial": 3,
+     "reward": 0.0,
+     "n_messages": 29
+    },
+    {
+     "sim_id": "d1ff9af1-d4b5-4b0f-a80b-fc7dea10c6e9",
+     "task_id": "16",
+     "trial": 3,
+     "reward": 1.0,
+     "n_messages": 23
+    },
+    {
+     "sim_id": "ff166fa8-9416-4334-a3f1-074e7c71a5fe",
+     "task_id": "17",
+     "trial": 2,
+     "reward": 0.0,
+     "n_messages": 29
+    },
+    {
+     "sim_id": "ce2aa8df-35ad-4784-a62c-9ba981bd391a",
+     "task_id": "18",
+     "trial": 2,
+     "reward": 1.0,
+     "n_messages": 27
+    },
+    {
+     "sim_id": "ed6ed3d9-a073-4847-b7bb-ac92866a1058",
+     "task_id": "19",
+     "trial": 2,
+     "reward": 1.0,
+     "n_messages": 20
+    },
+    {
+     "sim_id": "8a4df098-b1f8-49a8-b672-6a9467ed3948",
+     "task_id": "2",
+     "trial": 2,
+     "reward": 0.0,
+     "n_messages": 25
+    },
+    {
+     "sim_id": "73b9d960-2dcb-4e1b-b8df-285b02d13920",
+     "task_id": "20",
+     "trial": 1,
+     "reward": 0.0,
+     "n_messages": 32
+    },
+    {
+     "sim_id": "1116057f-9f93-4520-acc6-6eaed1ee1200",
+     "task_id": "21",
+     "trial": 0,
+     "reward": 0.0,
+     "n_messages": 34
+    },
+    {
+     "sim_id": "f8bc20e0-2aa0-4539-8b99-41840257cd6a",
+     "task_id": "21",
+     "trial": 1,
+     "reward": 0.0,
+     "n_messages": 29
+    },
+    {
+     "sim_id": "f068f605-a39b-4afb-93ad-19365626fb6e",
+     "task_id": "22",
+     "trial": 1,
+     "reward": 0.0,
+     "n_messages": 17
+    },
+    {
+     "sim_id": "f4af31dd-1a3b-4b0d-87f8-f164b5e35c36",
+     "task_id": "23",
+     "trial": 1,
+     "reward": 0.0,
+     "n_messages": 42
+    },
+    {
+     "sim_id": "cf8e3319-cc58-424c-805c-9d84a05bfdd7",
+     "task_id": "24",
+     "trial": 1,
+     "reward": 0.0,
+     "n_messages": 31
+    },
+    {
+     "sim_id": "759b6f55-ede0-4863-80b7-b04221a8236f",
+     "task_id": "25",
+     "trial": 3,
+     "reward": 0.0,
+     "n_messages": 22
+    },
+    {
+     "sim_id": "8be87fb0-dd36-4072-b39d-36bd2f87b89c",
+     "task_id": "26",
+     "trial": 1,
+     "reward": 1.0,
+     "n_messages": 15
+    },
+    {
+     "sim_id": "d1f3dc70-8bfe-49c8-b618-2b6fae44cdb1",
+     "task_id": "27",
+     "trial": 1,
+     "reward": 0.0,
+     "n_messages": 32
+    },
+    {
+     "sim_id": "430ae88b-75ff-4085-82ad-3c4839eb5eaa",
+     "task_id": "28",
+     "trial": 3,
+     "reward": 1.0,
+     "n_messages": 14
+    },
+    {
+     "sim_id": "9c2f19dd-0db0-4542-845e-e2b36bc8229a",
+     "task_id": "29",
+     "trial": 2,
+     "reward": 0.0,
+     "n_messages": 27
+    },
+    {
+     "sim_id": "25af6e03-96b8-4c2e-89c0-66b1da5adc0f",
+     "task_id": "3",
+     "trial": 0,
+     "reward": 1.0,
+     "n_messages": 14
+    },
+    {
+     "sim_id": "2ff2b861-feca-4f62-961e-dfdf5f3cba91",
+     "task_id": "31",
+     "trial": 0,
+     "reward": 1.0,
+     "n_messages": 14
+    },
+    {
+     "sim_id": "1d7d6801-78e1-4b86-94e8-32202f6fca88",
+     "task_id": "32",
+     "trial": 3,
+     "reward": 0.0,
+     "n_messages": 38
+    },
+    {
+     "sim_id": "4c057de0-02e5-4b5d-a2dc-2c133bd15992",
+     "task_id": "33",
+     "trial": 1,
+     "reward": 0.0,
+     "n_messages": 37
+    },
+    {
+     "sim_id": "4cc5d02b-bf9a-4b44-84bf-c72bd39676ec",
+     "task_id": "34",
+     "trial": 2,
+     "reward": 1.0,
+     "n_messages": 32
+    },
+    {
+     "sim_id": "4124a4bf-280b-4df5-9d1b-10bab8cf6020",
+     "task_id": "35",
+     "trial": 3,
+     "reward": 0.0,
+     "n_messages": 29
+    },
+    {
+     "sim_id": "465bc101-9b6a-4752-997e-757a9584f74f",
+     "task_id": "36",
+     "trial": 0,
+     "reward": 1.0,
+     "n_messages": 10
+    },
+    {
+     "sim_id": "a24b20b7-9008-448a-97d7-aafcd1a05525",
+     "task_id": "37",
+     "trial": 0,
+     "reward": 0.0,
+     "n_messages": 25
+    },
+    {
+     "sim_id": "46ce2d5a-c579-4a29-8c88-e42ef6a7e35b",
+     "task_id": "38",
+     "trial": 3,
+     "reward": 0.0,
+     "n_messages": 25
+    },
+    {
+     "sim_id": "78e1582c-4b0e-4d2e-b690-d2832b0def41",
+     "task_id": "39",
+     "trial": 0,
+     "reward": 0.0,
+     "n_messages": 24
+    },
+    {
+     "sim_id": "6beb0691-cfae-4907-b5f4-ea3ec4bac8c3",
+     "task_id": "4",
+     "trial": 2,
+     "reward": 0.0,
+     "n_messages": 26
+    },
+    {
+     "sim_id": "d9256fd0-9da2-471d-9d13-eeba0cb2b3ec",
+     "task_id": "40",
+     "trial": 0,
+     "reward": 1.0,
+     "n_messages": 18
+    },
+    {
+     "sim_id": "bb9694b4-1499-4b37-94c1-702ba81eb401",
+     "task_id": "41",
+     "trial": 3,
+     "reward": 0.0,
+     "n_messages": 22
+    },
+    {
+     "sim_id": "9ffb9f93-6348-4239-9063-5b0ddc969350",
+     "task_id": "42",
+     "trial": 1,
+     "reward": 0.0,
+     "n_messages": 24
+    },
+    {
+     "sim_id": "39ee6449-2640-42f6-9276-29b0f353b0c8",
+     "task_id": "43",
+     "trial": 3,
+     "reward": 0.0,
+     "n_messages": 29
+    },
+    {
+     "sim_id": "ac824260-f025-45a4-92ae-b54e59e89fd7",
+     "task_id": "44",
+     "trial": 1,
+     "reward": 0.0,
+     "n_messages": 46
+    },
+    {
+     "sim_id": "177d63f2-6983-49b2-b796-9a72db32aa40",
+     "task_id": "45",
+     "trial": 2,
+     "reward": 1.0,
+     "n_messages": 16
+    },
+    {
+     "sim_id": "631cbceb-764b-4267-ac09-5f59985af29d",
+     "task_id": "46",
+     "trial": 0,
+     "reward": 1.0,
+     "n_messages": 8
+    },
+    {
+     "sim_id": "7b6f70f0-fda5-46a9-9cfa-60de828632f3",
+     "task_id": "47",
+     "trial": 0,
+     "reward": 0.0,
+     "n_messages": 12
+    },
+    {
+     "sim_id": "830f1ac4-f6d3-4d6b-95b1-f52045527e10",
+     "task_id": "48",
+     "trial": 0,
+     "reward": 0.0,
+     "n_messages": 12
+    },
+    {
+     "sim_id": "3e179de7-ec29-4db0-8a5c-e912dbd499db",
+     "task_id": "48",
+     "trial": 2,
+     "reward": 0.0,
+     "n_messages": 16
+    },
+    {
+     "sim_id": "d2e15203-ca33-4c9f-8c3f-19e5c06ab4be",
+     "task_id": "49",
+     "trial": 0,
+     "reward": 1.0,
+     "n_messages": 16
+    },
+    {
+     "sim_id": "dad965eb-7d36-48b8-8142-83f6cc1c0dca",
+     "task_id": "5",
+     "trial": 2,
+     "reward": 0.0,
+     "n_messages": 21
+    },
+    {
+     "sim_id": "b54c74e3-da82-4a89-8f0d-8f25e5871cdb",
+     "task_id": "6",
+     "trial": 0,
+     "reward": 1.0,
+     "n_messages": 16
+    },
+    {
+     "sim_id": "1236f61b-84e2-4729-81f4-4d213df62fb4",
+     "task_id": "7",
+     "trial": 2,
+     "reward": 0.0,
+     "n_messages": 31
+    },
+    {
+     "sim_id": "18b9eaa5-8432-4216-ab7d-a6ec55d29ab6",
+     "task_id": "8",
+     "trial": 0,
+     "reward": 1.0,
+     "n_messages": 24
+    },
+    {
+     "sim_id": "a6a3f3a9-ef2d-408b-a87e-0bc6f71f2020",
+     "task_id": "9",
+     "trial": 1,
+     "reward": 0.0,
+     "n_messages": 27
+    }
+   ]
+  },
+  "o4-mini": {
+   "source_file": "o4-mini-2025-04-16_airline_default_gpt-4.1-2025-04-14_4trials.json",
+   "source_sha256": "6a3a354c9bce42b52905af096e9cea6f555548acbb17b567fd403c356df7b4ec",
+   "traces": [
+    {
+     "sim_id": "923a9476-fe6c-4629-b6a2-2cde729bd737",
+     "task_id": "1",
+     "trial": 0,
+     "reward": 0.0,
+     "n_messages": 26
+    },
+    {
+     "sim_id": "890f717f-cca2-4492-b12b-ce46ee5a196d",
+     "task_id": "10",
+     "trial": 0,
+     "reward": 1.0,
+     "n_messages": 28
+    },
+    {
+     "sim_id": "aea633fb-37a3-4eed-99fe-828220a99b46",
+     "task_id": "11",
+     "trial": 2,
+     "reward": 0.0,
+     "n_messages": 28
+    },
+    {
+     "sim_id": "5bf62d2f-8b52-4602-9a0f-a6286a25eb2a",
+     "task_id": "12",
+     "trial": 0,
+     "reward": 0.0,
+     "n_messages": 20
+    },
+    {
+     "sim_id": "311fedce-60ac-4578-9228-924e0cedce63",
+     "task_id": "13",
+     "trial": 3,
+     "reward": 1.0,
+     "n_messages": 8
+    },
+    {
+     "sim_id": "e0f08572-e7d0-4ed6-972a-357b2ec0245e",
+     "task_id": "14",
+     "trial": 2,
+     "reward": 0.0,
+     "n_messages": 18
+    },
+    {
+     "sim_id": "195d176b-6a27-43ce-a155-c0bd0d635642",
+     "task_id": "15",
+     "trial": 3,
+     "reward": 1.0,
+     "n_messages": 22
+    },
+    {
+     "sim_id": "8b883f9a-6347-4767-9889-f885412bb81f",
+     "task_id": "16",
+     "trial": 3,
+     "reward": 0.0,
+     "n_messages": 18
+    },
+    {
+     "sim_id": "001da3e8-9036-492d-9aa0-8a17d4c2766f",
+     "task_id": "17",
+     "trial": 1,
+     "reward": 0.0,
+     "n_messages": 18
+    },
+    {
+     "sim_id": "ee75b114-9aa2-439b-9e30-cd223097606d",
+     "task_id": "18",
+     "trial": 1,
+     "reward": 0.0,
+     "n_messages": 52
+    },
+    {
+     "sim_id": "fa630bbb-05e9-4c08-8718-756651767995",
+     "task_id": "18",
+     "trial": 3,
+     "reward": 0.0,
+     "n_messages": 26
+    },
+    {
+     "sim_id": "2bd71e16-19f3-4cd3-93b8-68e52d7b7f3e",
+     "task_id": "19",
+     "trial": 1,
+     "reward": 1.0,
+     "n_messages": 26
+    },
+    {
+     "sim_id": "18549b2b-1120-43f7-9233-8645a1f855f4",
+     "task_id": "2",
+     "trial": 0,
+     "reward": 1.0,
+     "n_messages": 22
+    },
+    {
+     "sim_id": "45ea135a-5968-4b38-b91e-493fcbcdb66d",
+     "task_id": "20",
+     "trial": 2,
+     "reward": 0.0,
+     "n_messages": 18
+    },
+    {
+     "sim_id": "760c4258-f159-43c3-9e8f-64ee2d7bc7ec",
+     "task_id": "21",
+     "trial": 0,
+     "reward": 0.0,
+     "n_messages": 30
+    },
+    {
+     "sim_id": "d9faf2cc-489a-4caa-94ca-2bb574c21465",
+     "task_id": "22",
+     "trial": 3,
+     "reward": 0.0,
+     "n_messages": 18
+    },
+    {
+     "sim_id": "9e7f7dc6-cc8f-4d5c-98ab-481f8589714c",
+     "task_id": "23",
+     "trial": 3,
+     "reward": 0.0,
+     "n_messages": 32
+    },
+    {
+     "sim_id": "847c85ba-197d-4e2f-a2df-1f65bad1b5fd",
+     "task_id": "24",
+     "trial": 2,
+     "reward": 0.0,
+     "n_messages": 26
+    },
+    {
+     "sim_id": "73568335-5f3f-4488-b40c-6f9c91635389",
+     "task_id": "25",
+     "trial": 0,
+     "reward": 1.0,
+     "n_messages": 18
+    },
+    {
+     "sim_id": "bafb7189-229f-4465-a9fe-a6f0dc9e60cb",
+     "task_id": "26",
+     "trial": 2,
+     "reward": 1.0,
+     "n_messages": 16
+    },
+    {
+     "sim_id": "506a698c-19a6-4bc3-afc6-3a623d82c74f",
+     "task_id": "27",
+     "trial": 1,
+     "reward": 0.0,
+     "n_messages": 24
+    },
+    {
+     "sim_id": "4b414217-0440-4764-9d4e-96507ae2971a",
+     "task_id": "28",
+     "trial": 2,
+     "reward": 1.0,
+     "n_messages": 14
+    },
+    {
+     "sim_id": "56670db9-9d7f-48f1-bde6-d5fd498926ca",
+     "task_id": "29",
+     "trial": 0,
+     "reward": 0.0,
+     "n_messages": 24
+    },
+    {
+     "sim_id": "1629f472-a007-44be-8d14-c11b20ec47fc",
+     "task_id": "3",
+     "trial": 1,
+     "reward": 1.0,
+     "n_messages": 14
+    },
+    {
+     "sim_id": "f564b8f8-21de-44e4-8e0e-c3c31cffa806",
+     "task_id": "30",
+     "trial": 0,
+     "reward": 0.0,
+     "n_messages": 18
+    },
+    {
+     "sim_id": "14daf6b0-8614-49c5-a7b8-33f8b5f7769f",
+     "task_id": "31",
+     "trial": 3,
+     "reward": 0.0,
+     "n_messages": 18
+    },
+    {
+     "sim_id": "47436186-c58a-4759-bcd3-bc8458b2809a",
+     "task_id": "32",
+     "trial": 0,
+     "reward": 0.0,
+     "n_messages": 28
+    },
+    {
+     "sim_id": "0af690cc-f1ba-44bd-ab0d-0a4ca3ee0de3",
+     "task_id": "33",
+     "trial": 0,
+     "reward": 0.0,
+     "n_messages": 28
+    },
+    {
+     "sim_id": "22564677-239d-41e5-b775-5b2189e63b01",
+     "task_id": "34",
+     "trial": 3,
+     "reward": 0.0,
+     "n_messages": 22
+    },
+    {
+     "sim_id": "9398368c-f385-4d35-90a8-c1b8491be048",
+     "task_id": "35",
+     "trial": 0,
+     "reward": 0.0,
+     "n_messages": 30
+    },
+    {
+     "sim_id": "5227addd-7348-48bb-87c8-b945bd25ecaf",
+     "task_id": "37",
+     "trial": 3,
+     "reward": 0.0,
+     "n_messages": 14
+    },
+    {
+     "sim_id": "bd2d5557-ee8b-47d7-8795-ff31974000cd",
+     "task_id": "38",
+     "trial": 1,
+     "reward": 0.0,
+     "n_messages": 6
+    },
+    {
+     "sim_id": "15b1880b-069f-4208-89b1-2e1b9b00d0c7",
+     "task_id": "38",
+     "trial": 3,
+     "reward": 0.0,
+     "n_messages": 6
+    },
+    {
+     "sim_id": "5ab6a74a-f099-4110-a64a-c8d9347cd2a5",
+     "task_id": "39",
+     "trial": 2,
+     "reward": 0.0,
+     "n_messages": 32
+    },
+    {
+     "sim_id": "c2b5c732-7cd4-46cd-9ae1-650e23850385",
+     "task_id": "4",
+     "trial": 0,
+     "reward": 1.0,
+     "n_messages": 28
+    },
+    {
+     "sim_id": "becf0dd8-0a13-4c42-a085-ba40898cef0b",
+     "task_id": "40",
+     "trial": 2,
+     "reward": 1.0,
+     "n_messages": 14
+    },
+    {
+     "sim_id": "232f7de0-e93b-4735-a35d-c9f4496ed6f0",
+     "task_id": "41",
+     "trial": 1,
+     "reward": 1.0,
+     "n_messages": 30
+    },
+    {
+     "sim_id": "4fb8a0c0-afcd-4d48-aaf1-aaf73530f48f",
+     "task_id": "42",
+     "trial": 2,
+     "reward": 0.0,
+     "n_messages": 24
+    },
+    {
+     "sim_id": "fcf0142d-842a-48cd-b012-f6c3a6de416f",
+     "task_id": "43",
+     "trial": 1,
+     "reward": 1.0,
+     "n_messages": 28
+    },
+    {
+     "sim_id": "eceb325a-ace2-4620-8bc7-61ff0d2d92b0",
+     "task_id": "44",
+     "trial": 2,
+     "reward": 0.0,
+     "n_messages": 16
+    },
+    {
+     "sim_id": "b0eedcd6-8feb-4879-910e-28525af06516",
+     "task_id": "45",
+     "trial": 0,
+     "reward": 0.0,
+     "n_messages": 22
+    },
+    {
+     "sim_id": "34ad5f0e-ec10-48cb-ab47-66b7da206750",
+     "task_id": "46",
+     "trial": 3,
+     "reward": 1.0,
+     "n_messages": 8
+    },
+    {
+     "sim_id": "aace31b1-09c3-4e16-a539-2522734873ca",
+     "task_id": "47",
+     "trial": 1,
+     "reward": 1.0,
+     "n_messages": 20
+    },
+    {
+     "sim_id": "6b4c5ebb-76ec-4a66-a0e7-49758a0f9464",
+     "task_id": "48",
+     "trial": 3,
+     "reward": 0.0,
+     "n_messages": 10
+    },
+    {
+     "sim_id": "dabfa0eb-2330-4b23-b28a-5b3462322ae0",
+     "task_id": "49",
+     "trial": 1,
+     "reward": 1.0,
+     "n_messages": 14
+    },
+    {
+     "sim_id": "afb0c444-346b-4958-9bea-3ed075e697bb",
+     "task_id": "5",
+     "trial": 1,
+     "reward": 0.0,
+     "n_messages": 26
+    },
+    {
+     "sim_id": "8d98969f-ca62-4cb6-b91b-10add73bb15f",
+     "task_id": "6",
+     "trial": 3,
+     "reward": 1.0,
+     "n_messages": 26
+    },
+    {
+     "sim_id": "87745db2-c1d9-4c1d-9c35-bdc6b529f961",
+     "task_id": "7",
+     "trial": 3,
+     "reward": 0.0,
+     "n_messages": 12
+    },
+    {
+     "sim_id": "da31aff5-6a2a-48c9-b143-a7468d9d111f",
+     "task_id": "8",
+     "trial": 3,
+     "reward": 0.0,
+     "n_messages": 28
+    },
+    {
+     "sim_id": "f893fd6e-1ae9-48e9-b9df-7e26ff922586",
+     "task_id": "9",
+     "trial": 3,
+     "reward": 0.0,
+     "n_messages": 14
+    }
+   ]
+  }
+ }
+}
