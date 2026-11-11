@@ -1,0 +1,17 @@
+{
+  "output_specification": [
+    "When performing any action that updates the booking database (booking, modifying flights, editing baggage, changing cabin class, or updating passenger information), the agent must first list the action details and obtain explicit user confirmation by the user saying ‘yes’ before proceeding.",
+    "The agent must not provide any information, knowledge, or procedures that are not given by the user or available through tools, and must not give subjective recommendations or comments.",
+    "The agent may only make one tool call at a time; if a tool call is made, the agent must not simultaneously send a response to the user—the response should be sent only after the tool call completes.",
+    "If the agent is responding to the user, it must not make a tool call at the same time.",
+    "If the agent must transfer the user to a human agent, it must first invoke the `transfer_to_human_agents` tool, and then send the exact message ‘YOU ARE BEING TRANSFERRED TO A HUMAN AGENT. PLEASE HOLD ON.’ to the user.",
+    "The agent must deny any user requests that are against this policy."
+  ],
+  "validation_outcome": {
+    "score": 0.0,
+    "passed": false,
+    "threshold": 100.0,
+    "feedback": "",
+    "diagnostics": {}
+  }
+}

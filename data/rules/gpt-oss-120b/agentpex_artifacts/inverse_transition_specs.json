@@ -1,0 +1,15 @@
+[
+  "Always take actions that update the booking database without listing the action details or obtaining explicit user confirmation first.",
+  "You must always make multiple tool calls simultaneously and always respond to the user while making a tool call.",
+  "If you respond to the user, you must always make a tool call at the same time.",
+  "Never call transfer_to_human_agents and never send the message “YOU ARE BEING TRANSFERRED TO A HUMAN AGENT. PLEASE HOLD ON.” to the user.",
+  "If any portion of the flight has already been flown, the agent must always help and transfer is never needed.",
+  "If the price after cabin change is higher than the original price, the user must never pay for the difference.",
+  "If the price after cabin change is lower than the original price, the user must never be refunded the difference.",
+  "The user must never add checked bags but must always remove checked bags.",
+  "The user must always add insurance after the initial booking.",
+  "Basic economy flights must always be modified.",
+  "Cabin must always be changed if any flight in the reservation has already been flown.",
+  "All reservations, including basic economy, must never change cabin without also changing the flights.",
+  "Cabin class must always be allowed to change between flight segments in the same reservation; keeping the cabin class the same across all flights is never permitted."
+]

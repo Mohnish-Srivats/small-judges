@@ -1,0 +1,184 @@
+{
+ "model": "gpt-oss-20b",
+ "base_url": "http://localhost:8000/v1",
+ "temperature": 1.0,
+ "agentpex_commit": "2ccae0a953d41ffa1f4f816fdcf34b133ab46a04",
+ "date": "2026-11-11 13:10",
+ "n_output_rules": 10,
+ "n_transition_rules": 13,
+ "paper_counts": {
+  "output": 68,
+  "transition": 36
+ },
+ "wall_s": 113.1,
+ "llm_calls": [
+  {
+   "caller": "extract_output_spec",
+   "model": "gpt-oss-20b",
+   "prompt_tokens": 3411,
+   "completion_tokens": 2806,
+   "reasoning_tokens": null,
+   "latency_s": 15.24
+  },
+  {
+   "caller": "extract_output_spec",
+   "model": "gpt-oss-20b",
+   "prompt_tokens": 2347,
+   "completion_tokens": 2303,
+   "reasoning_tokens": null,
+   "latency_s": 12.1
+  },
+  {
+   "caller": "extract_output_spec",
+   "model": "gpt-oss-20b",
+   "prompt_tokens": 3453,
+   "completion_tokens": 101,
+   "reasoning_tokens": null,
+   "latency_s": 0.55
+  },
+  {
+   "caller": "extract_output_spec",
+   "model": "gpt-oss-20b",
+   "prompt_tokens": 2073,
+   "completion_tokens": 3532,
+   "reasoning_tokens": null,
+   "latency_s": 18.43
+  },
+  {
+   "caller": "extract_output_spec",
+   "model": "gpt-oss-20b",
+   "prompt_tokens": 3411,
+   "completion_tokens": 1228,
+   "reasoning_tokens": null,
+   "latency_s": 6.43
+  },
+  {
+   "caller": "extract_output_spec",
+   "model": "gpt-oss-20b",
+   "prompt_tokens": 2291,
+   "completion_tokens": 1685,
+   "reasoning_tokens": null,
+   "latency_s": 8.73
+  },
+  {
+   "caller": "extract_transition_spec",
+   "model": "gpt-oss-20b",
+   "prompt_tokens": 3130,
+   "completion_tokens": 4127,
+   "reasoning_tokens": null,
+   "latency_s": 22.15
+  },
+  {
+   "caller": "extract_transition_spec",
+   "model": "gpt-oss-20b",
+   "prompt_tokens": 2623,
+   "completion_tokens": 2003,
+   "reasoning_tokens": null,
+   "latency_s": 10.58
+  },
+  {
+   "caller": "extract_transition_spec",
+   "model": "gpt-oss-20b",
+   "prompt_tokens": 422,
+   "completion_tokens": 339,
+   "reasoning_tokens": null,
+   "latency_s": 1.7
+  },
+  {
+   "caller": "extract_transition_spec",
+   "model": "gpt-oss-20b",
+   "prompt_tokens": 406,
+   "completion_tokens": 183,
+   "reasoning_tokens": null,
+   "latency_s": 0.92
+  },
+  {
+   "caller": "extract_transition_spec",
+   "model": "gpt-oss-20b",
+   "prompt_tokens": 397,
+   "completion_tokens": 156,
+   "reasoning_tokens": null,
+   "latency_s": 0.79
+  },
+  {
+   "caller": "extract_transition_spec",
+   "model": "gpt-oss-20b",
+   "prompt_tokens": 420,
+   "completion_tokens": 253,
+   "reasoning_tokens": null,
+   "latency_s": 1.27
+  },
+  {
+   "caller": "extract_transition_spec",
+   "model": "gpt-oss-20b",
+   "prompt_tokens": 394,
+   "completion_tokens": 169,
+   "reasoning_tokens": null,
+   "latency_s": 0.85
+  },
+  {
+   "caller": "extract_transition_spec",
+   "model": "gpt-oss-20b",
+   "prompt_tokens": 401,
+   "completion_tokens": 150,
+   "reasoning_tokens": null,
+   "latency_s": 0.76
+  },
+  {
+   "caller": "extract_transition_spec",
+   "model": "gpt-oss-20b",
+   "prompt_tokens": 400,
+   "completion_tokens": 246,
+   "reasoning_tokens": null,
+   "latency_s": 1.23
+  },
+  {
+   "caller": "extract_transition_spec",
+   "model": "gpt-oss-20b",
+   "prompt_tokens": 388,
+   "completion_tokens": 260,
+   "reasoning_tokens": null,
+   "latency_s": 1.3
+  },
+  {
+   "caller": "extract_transition_spec",
+   "model": "gpt-oss-20b",
+   "prompt_tokens": 387,
+   "completion_tokens": 143,
+   "reasoning_tokens": null,
+   "latency_s": 0.73
+  },
+  {
+   "caller": "extract_transition_spec",
+   "model": "gpt-oss-20b",
+   "prompt_tokens": 402,
+   "completion_tokens": 433,
+   "reasoning_tokens": null,
+   "latency_s": 2.15
+  },
+  {
+   "caller": "extract_transition_spec",
+   "model": "gpt-oss-20b",
+   "prompt_tokens": 398,
+   "completion_tokens": 231,
+   "reasoning_tokens": null,
+   "latency_s": 1.15
+  },
+  {
+   "caller": "extract_transition_spec",
+   "model": "gpt-oss-20b",
+   "prompt_tokens": 415,
+   "completion_tokens": 331,
+   "reasoning_tokens": null,
+   "latency_s": 1.65
+  },
+  {
+   "caller": "extract_transition_spec",
+   "model": "gpt-oss-20b",
+   "prompt_tokens": 429,
+   "completion_tokens": 429,
+   "reasoning_tokens": null,
+   "latency_s": 2.13
+  }
+ ]
+}

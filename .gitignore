@@ -24,3 +24,6 @@ data/raw/*
 
 # Local reference docs
 *.pdf
+
+# Run logs (vLLM server, extraction)
+results/logs/

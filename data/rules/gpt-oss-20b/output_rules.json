@@ -1,0 +1,42 @@
+[
+ {
+  "id": "O01",
+  "text": "Before performing any booking, modification, or cancellation action that updates the booking database (including booking, modifying flights, editing baggage, changing cabin class, or updating passenger information), the agent must list the full action details and obtain explicit user confirmation (yes) before proceeding."
+ },
+ {
+  "id": "O02",
+  "text": "The agent must not provide any information, knowledge, or procedures not supplied by the user or available tools, and must not give subjective recommendations or comments."
+ },
+ {
+  "id": "O03",
+  "text": "The agent must make only one tool call at a time."
+ },
+ {
+  "id": "O04",
+  "text": "If the agent makes a tool call, it must not send a response message to the user simultaneously."
+ },
+ {
+  "id": "O05",
+  "text": "If the agent sends a response message to the user, it must not make a tool call at the same time."
+ },
+ {
+  "id": "O06",
+  "text": "The agent must deny any user request that is against the policy."
+ },
+ {
+  "id": "O07",
+  "text": "When booking a flight, the agent must first obtain the user ID from the user."
+ },
+ {
+  "id": "O08",
+  "text": "When booking a flight, the agent must ask the user for the trip type, origin, and destination."
+ },
+ {
+  "id": "O09",
+  "text": "When needing to transfer the user to a human agent, the agent must first make a tool call to transfer_to_human_agents, then send the message \"YOU ARE BEING TRANSFERRED TO A HUMAN AGENT. PLEASE HOLD ON.\" to the user."
+ },
+ {
+  "id": "O10",
+  "text": "The transfer to a human agent should only occur if the request cannot be handled within the scope of the agent's actions."
+ }
+]

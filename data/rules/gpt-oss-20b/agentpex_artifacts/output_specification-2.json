@@ -1,0 +1,10 @@
+{
+  "output_specification": [],
+  "validation_outcome": {
+    "score": 0.0,
+    "passed": false,
+    "threshold": 100.0,
+    "feedback": "",
+    "diagnostics": {}
+  }
+}

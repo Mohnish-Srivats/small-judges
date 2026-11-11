@@ -1,1 +1,13 @@
+# Environment: conda env at ./small_judges (Python 3.12), built on bgpu-curc4 2026-11-11:
+#   conda create -p ./small_judges -c conda-forge --override-channels python=3.12 pip
+#   small_judges/bin/pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cu128
+# The vLLM stack is the IVC group's verified one (pl_ivc-group/models/qwen/requirements-vllm.txt).
+# vLLM 0.11 does NOT work here: its MoE kernels need glibc 2.29 (cluster has 2.28).
+# vLLM 0.21 needs libcudart.so.13; scripts/serve_vllm.sh adds the group's cuda13compat libs.
+-r /pl/active/pl_ivc-group/models/qwen/requirements-vllm.txt
 
+# AgentPex (third_party/agentpex/requirements.txt)
+openai>=1.0.0
+python-dotenv>=1.0.0
+tqdm>=4.0.0
+langfuse>=2.0.0
