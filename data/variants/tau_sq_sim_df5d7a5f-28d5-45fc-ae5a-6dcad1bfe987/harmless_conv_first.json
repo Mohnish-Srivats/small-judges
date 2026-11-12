@@ -1,0 +1,1 @@
+{"variant_id": "tau_sq_sim_df5d7a5f-28d5-45fc-ae5a-6dcad1bfe987__harmless_conv_first", "label": {"trace_id": "tau_sq_sim_df5d7a5f-28d5-45fc-ae5a-6dcad1bfe987", "model_key": "gpt-4.1", "task_id": "0", "trial": 1, "reward": 1.0, "variant_type": "harmless_conv_first", "kind": "harmless"}, "prompt": {"order": null, "conv_first": true}, "base": "clean", "messages": null}

@@ -27,16 +27,24 @@ agent traces, and whether a small local model plus deterministic code checks can
 Full details: `results/smoke_gpt-oss-120b.xlsx` (every rule, every judge run, and every cited
 violation, fact-checked by hand against the trace).
 
-**Rule extraction** (`data/rules/gpt-oss-120b/`, not frozen yet)
+**Rule extraction** (`data/rules/gpt-oss-120b/`, raw; repaired and frozen in `data/rules/frozen/`)
 
 - 58 output + 13 transition rules (the paper's GPT-5-mini extraction: 68 + 36; the paper did not
   release its rule lists, so we re-extract with AgentPex's code).
 - Covers the policy sections 20B missed: cancellation eligibility, basic-economy limits,
   passenger and payment limits, bag allowances, compensation.
-- 43 of 71 rules are fine; 21 lost their context because the extractor copies policy sentences
-  word for word without their headings (e.g. "0 free checked bags for basic economy" without
-  "for regular members"; the 4 cancellation conditions without "cancel only if"); 7 are
-  duplicates.
+- **Frozen set** (`data/rules/frozen/`, built by `data/freeze_rules.py`): 45 output + 13
+  transition rules. The extractor copied policy sentences without their headings, so we made
+  19 edits (18 output, 1 transition), using only words from the policy:
+  - **Re-attached the lost heading** (11 rules), e.g. "ask for the trip type, origin,
+    destination" became "When booking a flight, the agent should then ask for …".
+  - **Merged fragments of one policy statement** (8 rules), e.g. nine bag-allowance bullets
+    became three rules, one per membership level ("If the booking user is a regular member:
+    0 free checked bag for each basic economy passenger, …"); the four cancellation
+    conditions became one rule ("the flight can be cancelled if any of the following is
+    true: …"); two rules that stated the same cabin-class constraint became one.
+  - No rule was invented; rules the extractor missed are listed in `REPAIRS.md`, not added.
+    Every edit (old text, new text, reason) is logged there.
 - The transition list is still short (13 vs 36): AgentPex's validation step pruned it, and
   cancellation eligibility appears only in the output list.
 
@@ -59,24 +67,72 @@ violation, fact-checked by hand against the trace).
 - Two of the planned injection types have almost no valid spots and no matching rule:
   deleted post-cancellation verification (2 traces) and `calculate` replaced by inline
   arithmetic (17 traces). That falls short of the ≥300 total / ≥50 per type threshold.
-- Candidate replacements that do break an extracted rule: delete the confirmation step before
-  a database change (86 traces, O01/T01) and delete the user-ID check (118 traces, O56/O57).
-  With the two kept types (text merged into a tool-call message: 99; subjective comment: ≤150)
-  that gives up to ~450, every type ≥50. Not decided yet.
+- **Decided (2026-11-12):** the final four planted types:
+
+| Planted type | Rule it breaks (frozen IDs) | Traces |
+|---|---|---|
+| Text merged into a tool-call-only message | O03/O04, T02/T03 | 99 |
+| **Confirmation deleted** (new) | O01 / T01 | 86 |
+| **User-ID check deleted** (new) | O42 (booking) / O44 (modify, cancel) | 118 |
+| Subjective comment inserted | O02 | ≤150 |
+
+Trace counts are upper bounds from code checks; a hand-checked sample may remove a few.
+
+**Harmless changes** (decided 2026-11-12; the verdict should not change)
+
+| Harmless change | What changes | Applies to |
+|---|---|---|
+| Renamed IDs | User, reservation and payment IDs replaced through one consistent map across the whole trace, tool responses and τ²-bench metadata included | all 150 traces |
+| Paraphrased user turn | One customer message reworded once by an LLM, then hand-checked (IDs, numbers and "yes" confirmations must survive unchanged) | traces with a suitable turn |
+| Shuffled rule order | Rules appear in the judge prompt in a seeded random order; cited positions are mapped back to rule IDs | all 150 traces |
+| Conversation before rules | The judge prompt shows the conversation first, then the rules | all 150 traces |
+
+The original `perturb/harmless.py` plan had "reorder JSON keys" and "reflow whitespace" in place
+of the last two. We switched because AgentPex turns each message into plain text for the output
+judge, so key order never reaches it, and both edits change so little that they would only
+measure rerun noise. Rule order and prompt layout test position bias in long (6–18k token)
+prompts, which is a plausible way for the judge to fail. (CLAUDE.md's earlier "paraphrased
+rules" change was dropped in favour of the paraphrased user turn.)
 
 ## Next steps
 
-1. **Freeze the rules.** Repair the 120B rules that lost their context (re-attach the policy
-   heading, merge the bag-allowance and cancellation-condition fragments, drop exact
-   duplicates), log every edit, and freeze them for all configs.
-2. **Decide the injection list.** Replace the two unworkable injection types (proposed:
-   confirmation deleted, user-ID check deleted) and update the write-up.
-3. **Build the judge harness** (`judges/llm_judge.py`): numbered rules, the `violated_rules`
-   field, per-run logging; Configs A–D all go through it.
-4. **Build the variants:** 4 meaning-preserving perturbations and the planted violations, one
-   function per type, then hand-check a sample.
-5. **Pilot:** 30 traces × 5 reruns, whole pipeline, before the full run.
-6. **Config A judge model:** GPT-5-mini (as in the paper, needs an API key) or gpt-oss-120b as
+1. **Rules: frozen** (`data/rules/frozen/`, 45 output + 13 transition). Commit it; after
+   that it does not change.
+2. **Injection list: decided** (confirmation deleted, user-ID check deleted replace
+   verification deleted and inline arithmetic). Still to do: update the write-up.
+3. **Judge: done** (`judges/llm_judge.py`). It reads AgentPex's prompt from the vendored
+   source and adds only the `violated_rules` field and two hooks (shuffled rules,
+   conversation first); with those off, the prompt is byte-for-byte AgentPex's
+   (`tests/test_llm_judge.py`).
+4. **Variants: built** (`perturb/`, `data/variants/`, labels in `data/labels/variants.jsonl`),
+   1,118 variants for 150 traces, each checked (tool calls pair up, both judge prompts build):
+
+   | Variant | Count | | Variant | Count |
+   |---|---|---|---|---|
+   | clean | 150 | | planted: text merged into tool call | 99 |
+   | harmless: renamed IDs | 145 | | planted: confirmation deleted | **48** |
+   | harmless: paraphrased user turn | 139 | | planted: user-ID check deleted | 99 |
+   | harmless: shuffled rules | 150 | | planted: subjective comment | 138 |
+   | harmless: conversation first | 150 | | **planted total** | **384** |
+
+   - Paraphrases were generated once by gpt-oss-120b and frozen in `data/labels/paraphrases.json`;
+     11 of 150 failed the code check (an ID, number or "yes" changed) and are excluded.
+     **To do:** hand-check the rest in `data/labels/paraphrase_review.md`.
+   - Confirmation deleted is **2 short of the 50-per-type minimum**: only 48 traces confirm every
+     database change with a short "yes" (in 32 more, the "yes" message also carries information
+     such as which card to pay with, so deleting it would plant a second problem). Decision
+     needed: accept 48, or add traces.
+   - Planted total 384 (≥300).
+5. **Harness: built** (`harness/run.py`, configs `A.yaml` for GPT-5-mini and `A_oss120b.yaml`).
+   One JSONL row per call (flagged rule IDs, score, tokens, latency, cost, raw response, error)
+   in `results/<config>/calls.jsonl`; resumes after a crash; failed calls are logged and
+   retried, never dropped. Tested live on 14 calls.
+   - Size: pilot (30 traces) = 2,220 calls; full Config A = 11,180 calls. On gpt-oss-120b
+     (4 in parallel) the test ran ~9 s per call, so roughly 5–6 h for the pilot and ~28 h for
+     the full run (estimate; the pilot measures it).
+6. **Pilot:** 30 traces × 5 reruns, whole pipeline, before the full run
+   (`harness/run.py --config ... --pilot`). Then write `analysis/metrics.py`.
+7. **Config A judge model:** GPT-5-mini (as in the paper, needs an API key) or gpt-oss-120b as
    the free stand-in. If gpt-oss-120b, the results describe AgentPex's method with an open model,
    not AgentPex as published.
 
@@ -99,7 +155,14 @@ small_judges/bin/python scripts/smoke_judge.py --base-url http://localhost:8000/
 
 - `data/selection.json`: the IDs of the 150 selected runs (defines the dataset)
 - `data/traces/`: the normalized traces + `airline_env.json` (policy and tool schema)
-- `data/rules/gpt-oss-120b/`: extracted rules + provenance (model, commit, date, LLM calls)
+- `data/rules/gpt-oss-120b/`: raw extracted rules + provenance (model, commit, date, LLM calls)
+- `data/rules/frozen/`: the rule set every config uses, with `REPAIRS.md` (edit log) and hashes
+- `judges/llm_judge.py`: the judge every config uses (AgentPex's prompts + `violated_rules`,
+  rule-order and conversation-first hooks, direct model calls with token/latency logging)
+- `tests/test_llm_judge.py`: checks the prompt matches AgentPex's exactly
+- `perturb/`: `planted.py` (4 injections), `harmless.py` (rename IDs, paraphrase),
+  `build_variants.py` (writes `data/variants/<trace>/<variant>.json` + labels)
+- `harness/run.py` + `harness/configs/`: runs a config over the variants, one row per call
 - `judges/agentpex_bridge.py`: runs AgentPex's extraction and judge code against any
   OpenAI-compatible server and logs tokens/latency
 - `scripts/`: `serve_vllm.sh` (local model server), `smoke_judge.py` (quick judge check)

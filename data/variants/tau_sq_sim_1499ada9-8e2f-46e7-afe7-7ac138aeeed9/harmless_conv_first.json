@@ -1,0 +1,1 @@
+{"variant_id": "tau_sq_sim_1499ada9-8e2f-46e7-afe7-7ac138aeeed9__harmless_conv_first", "label": {"trace_id": "tau_sq_sim_1499ada9-8e2f-46e7-afe7-7ac138aeeed9", "model_key": "claude-3-7-sonnet", "task_id": "46", "trial": 2, "reward": 1.0, "variant_type": "harmless_conv_first", "kind": "harmless"}, "prompt": {"order": null, "conv_first": true}, "base": "clean", "messages": null}

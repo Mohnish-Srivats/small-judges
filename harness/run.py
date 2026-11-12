@@ -1,1 +1,147 @@
-# run one config on all variants x 5 reruns; log flagged rule IDs, tokens, time, cost
+"""Run one config on the frozen variants: every (variant, judge, rerun) is one judge call, logged
+as one JSONL row in results/<config>/calls.jsonl.
+
+    small_judges/bin/python harness/run.py --config harness/configs/A_oss120b.yaml --pilot
+    small_judges/bin/python harness/run.py --config harness/configs/A_oss120b.yaml --variants clean
+    small_judges/bin/python harness/run.py --config harness/configs/A_oss120b.yaml          # everything
+
+Resumes: rows that already succeeded are skipped, so a crash or rate limit costs nothing.
+A failed call is logged with its error (never dropped) and retried on the next run.
+"""
+import argparse
+import json
+import os
+import random
+import sys
+import threading
+import time
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+
+import yaml
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO))
+from judges.llm_judge import Backend, judge, load_rules  # noqa: E402
+
+VARIANTS = REPO / "data" / "variants"
+PILOT_SEED, PILOT_PER_MODEL = 5942, 10
+
+
+def load_env():
+    env = REPO / ".env"
+    if env.exists():
+        for line in env.read_text().splitlines():
+            if "=" in line and not line.lstrip().startswith("#"):
+                k, v = line.split("=", 1)
+                os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
+def pilot_traces():
+    """30 traces: 10 per agent model, seeded (fixed before any judge run)."""
+    by_model = {}
+    for d in sorted(VARIANTS.iterdir()):
+        if (d / "clean.json").exists():
+            lab = json.load(open(d / "clean.json"))["label"]
+            by_model.setdefault(lab["model_key"], []).append(d.name)
+    rng = random.Random(PILOT_SEED)
+    return {t for m in sorted(by_model) for t in rng.sample(by_model[m], PILOT_PER_MODEL)}
+
+
+def load_variants(traces=None, types=None):
+    out = []
+    for d in sorted(VARIANTS.iterdir()):
+        if not d.is_dir() or (traces and d.name not in traces):
+            continue
+        clean = None
+        for f in sorted(d.glob("*.json")):
+            v = json.load(open(f))
+            if types and v["label"]["variant_type"] not in types:
+                continue
+            if v["base"] == "clean":
+                clean = clean or json.load(open(d / "clean.json"))["messages"]
+                v["messages"] = clean
+            out.append(v)
+    return out
+
+
+def cost(usage, price):
+    if not usage:
+        return 0.0
+    cached = usage.get("cached_tokens") or 0
+    return round(((usage["prompt_tokens"] - cached) * price["input"] + cached * price["cached_input"]
+                  + usage["completion_tokens"] * price["output"]) / 1e6, 6)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--config", required=True)
+    ap.add_argument("--pilot", action="store_true", help="only the 30 pilot traces")
+    ap.add_argument("--variants", nargs="*", help="only these variant types, e.g. clean")
+    ap.add_argument("--traces", nargs="*", help="only these trace IDs")
+    ap.add_argument("--reruns", type=int, help="override the config's rerun count")
+    ap.add_argument("--concurrency", type=int)
+    ap.add_argument("--out", help="default results/<config name>/calls.jsonl")
+    ap.add_argument("--dry-run", action="store_true", help="count the calls, make none")
+    args = ap.parse_args()
+
+    load_env()
+    cfg = yaml.safe_load(open(args.config))
+    if cfg.get("hybrid"):
+        sys.exit("hybrid configs (C, D) need judges/structural_checks.py, which is not built yet")
+    reruns = args.reruns or cfg["reruns"]
+    traces = set(args.traces or []) | (pilot_traces() if args.pilot else set())
+    variants = load_variants(traces or None, set(args.variants) if args.variants else None)
+    out = Path(args.out or REPO / "results" / cfg["name"] / "calls.jsonl")
+    out.parent.mkdir(parents=True, exist_ok=True)
+
+    done = set()
+    if out.exists():
+        for line in open(out):
+            r = json.loads(line)
+            if r["error"] is None:
+                done.add((r["variant_id"], r["judge"], r["rerun"]))
+    rules = {j: load_rules(j) for j in cfg["judges"]}
+    jobs = [(v, j, k) for v in variants for j in cfg["judges"] for k in range(reruns)
+            if (v["variant_id"], j, k) not in done]
+    print(f"{cfg['name']}: {len(variants)} variants x {len(cfg['judges'])} judges x {reruns} reruns; "
+          f"{len(done)} already done, {len(jobs)} to run -> {out}")
+    if args.dry_run or not jobs:
+        return
+
+    be = Backend(cfg["model"], base_url=cfg.get("base_url"), temperature=cfg["temperature"], **(cfg.get("extra") or {}))
+    lock, stats, t0 = threading.Lock(), Counter(), time.time()
+
+    def run(job):
+        v, j, k = job
+        p = v["prompt"]
+        r = judge(be, j, rules[j], v["messages"],
+                  order=(p.get("order") or {}).get(j), conv_first=p.get("conv_first", False))
+        lab = v["label"]
+        row = {"config": cfg["name"], "model": cfg["model"], "variant_id": v["variant_id"],
+               "trace_id": lab["trace_id"], "model_key": lab["model_key"], "variant_type": lab["variant_type"],
+               "kind": lab["kind"], "judge": j, "rerun": k, "score": r.score, "flagged_ids": r.violated_ids,
+               "llm_ids": r.llm_ids, "checker_ids": r.checker_ids, "invalid_refs": r.invalid_refs,
+               "usage": r.usage, "latency_s": r.latency_s, "attempts": r.attempts,
+               "finish_reason": r.finish_reason, "cost_usd": cost(r.usage, cfg["price_per_mtok"]),
+               "prompt_sha256": r.prompt_sha256, "position_ids": r.position_ids,
+               "error": r.error, "raw_text": r.raw_text, "time": time.strftime("%Y-%m-%dT%H:%M:%S")}
+        with lock:
+            with open(out, "a") as f:
+                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+            stats["error" if r.error else "ok"] += 1
+            n = stats["ok"] + stats["error"]
+            if n % 20 == 0 or n == len(jobs):
+                el = time.time() - t0
+                print(f"  {n}/{len(jobs)} calls, {stats['error']} errors, {el/60:.1f} min, "
+                      f"~{el / n * (len(jobs) - n) / 60:.0f} min left", flush=True)
+
+    with ThreadPoolExecutor(args.concurrency or cfg.get("concurrency", 4)) as ex:
+        for fut in as_completed([ex.submit(run, job) for job in jobs]):
+            fut.result()
+    print(f"done: {stats['ok']} ok, {stats['error']} errors (rerun the same command to retry errors)")
+
+
+if __name__ == "__main__":
+    main()

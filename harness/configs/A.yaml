@@ -1,1 +1,12 @@
-# config A
+# Config A: AgentPex as published (GPT-5-mini), output + transition judges, no hybrid checks.
+name: A
+model: gpt-5-mini-2025-08-07
+base_url: null                 # OpenAI API; key from OPENAI_API_KEY in .env
+temperature: 1.0               # the only value GPT-5-mini accepts
+extra: {}                      # reasoning_effort left at the API default, as in AgentPex
+judges: [output_spec, transition_spec]
+hybrid: false
+reruns: 5
+concurrency: 8                 # size to the account's rate limit
+price_per_mtok: {input: 0.25, cached_input: 0.025, output: 2.00}   # USD; check before running
+prompt_version: agentpex@2ccae0a+violated_rules-fini_state

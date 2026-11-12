@@ -1,0 +1,1 @@
+{"variant_id": "tau_sq_sim_8b883f9a-6347-4767-9889-f885412bb81f__harmless_conv_first", "label": {"trace_id": "tau_sq_sim_8b883f9a-6347-4767-9889-f885412bb81f", "model_key": "o4-mini", "task_id": "16", "trial": 3, "reward": 0.0, "variant_type": "harmless_conv_first", "kind": "harmless"}, "prompt": {"order": null, "conv_first": true}, "base": "clean", "messages": null}

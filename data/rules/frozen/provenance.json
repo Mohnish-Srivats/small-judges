@@ -1,0 +1,16 @@
+{
+ "frozen_on": "2026-11-12",
+ "source_dir": "data/rules/gpt-oss-120b",
+ "source_model": "gpt-oss-120b",
+ "agentpex_commit": "2ccae0a953d41ffa1f4f816fdcf34b133ab46a04",
+ "source_sha256": {
+  "output_rules.json": "e5aa301328ba8a94d82b09d613e9a4b0dc2c5b26b4640192538532510964b2ee",
+  "transition_rules.json": "ca7eb135d811687ccdab73d44b3cfd21021599306844cf81940de00a49f3c8eb"
+ },
+ "n_output_rules": 45,
+ "n_transition_rules": 13,
+ "sha256": {
+  "output_rules.json": "2d541947db20d14dc09642fb595eed0beb889181c088be88859b216d6710472b",
+  "transition_rules.json": "eaf7344a7d88e30c1dd6d3751d025a685a7db38e6fb424f4bfce441b742ed12e"
+ }
+}

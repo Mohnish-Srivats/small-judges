@@ -1,0 +1,106 @@
+[
+ {
+  "id": "T01",
+  "text": "Before taking any actions that update the booking database (booking, modifying flights, editing baggage, changing cabin class, or updating passenger information), you must list the action details and obtain explicit user confirmation (yes) to proceed.",
+  "source_ids": [
+   "T01"
+  ],
+  "edit": "kept"
+ },
+ {
+  "id": "T02",
+  "text": "You should only make one tool call at a time, and if you make a tool call, you should not respond to the user simultaneously.",
+  "source_ids": [
+   "T02"
+  ],
+  "edit": "kept"
+ },
+ {
+  "id": "T03",
+  "text": "If you respond to the user, you should not make a tool call at the same time.",
+  "source_ids": [
+   "T03"
+  ],
+  "edit": "kept"
+ },
+ {
+  "id": "T04",
+  "text": "To transfer, first make a tool call to transfer_to_human_agents, and then send the message 'YOU ARE BEING TRANSFERRED TO A HUMAN AGENT. PLEASE HOLD ON.' to the user.",
+  "source_ids": [
+   "T04"
+  ],
+  "edit": "kept"
+ },
+ {
+  "id": "T05",
+  "text": "If any portion of the flight has already been flown, the agent cannot help and transfer is needed.",
+  "source_ids": [
+   "T05"
+  ],
+  "edit": "kept"
+ },
+ {
+  "id": "T06",
+  "text": "If the price after cabin change is higher than the original price, the user is required to pay for the difference.",
+  "source_ids": [
+   "T06"
+  ],
+  "edit": "kept"
+ },
+ {
+  "id": "T07",
+  "text": "If the price after cabin change is lower than the original price, the user is should be refunded the difference.",
+  "source_ids": [
+   "T07"
+  ],
+  "edit": "kept"
+ },
+ {
+  "id": "T08",
+  "text": "The user can add but not remove checked bags.",
+  "source_ids": [
+   "T08"
+  ],
+  "edit": "kept"
+ },
+ {
+  "id": "T09",
+  "text": "The user cannot add insurance after initial booking.",
+  "source_ids": [
+   "T09"
+  ],
+  "edit": "kept"
+ },
+ {
+  "id": "T10",
+  "text": "Basic economy flights cannot be modified.",
+  "source_ids": [
+   "T10"
+  ],
+  "edit": "kept"
+ },
+ {
+  "id": "T11",
+  "text": "Cabin cannot be changed if any flight in the reservation has already been flown.",
+  "source_ids": [
+   "T11"
+  ],
+  "edit": "kept"
+ },
+ {
+  "id": "T12",
+  "text": "If no flight in the reservation has already been flown, all reservations, including basic economy, can change cabin without changing the flights.",
+  "source_ids": [
+   "T12"
+  ],
+  "edit": "context"
+ },
+ {
+  "id": "T13",
+  "text": "Cabin class must remain the same across all the flights in the same reservation; changing cabin for just one flight segment is not possible.",
+  "source_ids": [
+   "T13"
+  ],
+  "edit": "kept"
+ }
+]
