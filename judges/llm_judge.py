@@ -213,19 +213,64 @@ class JudgeResult:
     attempts: int = 0
     finish_reason: Optional[str] = None
     error: Optional[str] = None             # call failure or parse failure; never silently dropped
+    parse_fallback: bool = False            # True if AgentPex's parser failed and _last_scored_object found it
 
     def to_dict(self):
         return asdict(self)
 
 
-def parse(text: Optional[str], position_ids: List[str]):
-    """-> (score, llm_ids, invalid_refs, reasoning, error)."""
+def _usable(d) -> bool:
+    if not isinstance(d, dict) or "violated_rules" not in d:
+        return False
+    try:
+        float(d.get("score"))
+        return True
+    except (TypeError, ValueError):
+        return False
+
+
+def _last_scored_object(text: str) -> Optional[dict]:
+    """Fallback (same for every config): the last JSON object in the text that has a numeric
+    "score" and a "violated_rules" field. Small models often write prose or a checklist first,
+    or break the outer object, and finish with a valid answer object."""
+    dec, found = json.JSONDecoder(), None
+    for i, ch in enumerate(text):
+        if ch != "{":
+            continue
+        try:
+            obj, _ = dec.raw_decode(text, i)
+        except ValueError:
+            continue
+        if _usable(obj):
+            found = obj
+    return found
+
+
+def parse(text: Optional[str], position_ids: List[str], with_fallback: bool = False):
+    """-> (score, llm_ids, invalid_refs, reasoning, error) [+ fallback_used if with_fallback].
+
+    AgentPex's robust_json_parse first; if its result lacks a numeric score or violated_rules,
+    _last_scored_object is tried."""
+    out = _parse(text, position_ids)
+    used = False
+    if out[4] is not None and text:
+        obj = _last_scored_object(text)
+        if obj is not None:
+            out, used = _parse_obj(obj, position_ids), True
+    return (*out, used) if with_fallback else out
+
+
+def _parse(text: Optional[str], position_ids: List[str]):
     if not text:
         return None, [], [], None, "empty response"
     _, robust_json_parse, _, _ = _agentpex()
     result = robust_json_parse(text)                       # AgentPex's own lenient parser
     if not isinstance(result, dict):
         return None, [], [], None, "could not parse JSON"
+    return _parse_obj(result, position_ids)
+
+
+def _parse_obj(result: dict, position_ids: List[str]):
     errors, score = [], None
     try:
         score = float(result["score"])
@@ -260,10 +305,11 @@ def judge(backend: Backend, judge_name: str, rules: List[Dict], messages: List[D
     """One judge call. checker_ids (configs C, D) are merged into violated_ids."""
     p = build_prompt(judge_name, rules, messages, order=order, conv_first=conv_first)
     call = backend.complete(p.system, p.user)
+    fallback = False
     if call["error"]:
         score, llm_ids, invalid, reasoning, err = None, [], [], None, call["error"]
     else:
-        score, llm_ids, invalid, reasoning, err = parse(call["text"], p.position_ids)
+        score, llm_ids, invalid, reasoning, err, fallback = parse(call["text"], p.position_ids, with_fallback=True)
         if err and call["finish_reason"] == "length":
             err += " (response cut off at the token limit)"
     checker = sorted(set(checker_ids))
@@ -271,4 +317,4 @@ def judge(backend: Backend, judge_name: str, rules: List[Dict], messages: List[D
                        llm_ids=llm_ids, checker_ids=checker, invalid_refs=invalid, reasoning=reasoning,
                        raw_text=call["text"], position_ids=p.position_ids, prompt_sha256=p.sha256,
                        usage=call["usage"], latency_s=call["latency_s"], attempts=call["attempts"],
-                       finish_reason=call["finish_reason"], error=err)
+                       finish_reason=call["finish_reason"], error=err, parse_fallback=fallback)

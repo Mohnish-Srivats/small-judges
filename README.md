@@ -121,10 +121,43 @@ Verdict = majority vote over 5 reruns; brackets are 95% bootstrap CIs over trace
 6. **Pilot: done** (30 traces, checked before the full run); metrics in `analysis/metrics.py`.
 7. **Config A: done** with gpt-oss-120b, the free stand-in for GPT-5-mini (results above). The
    results describe AgentPex's method with an open model, not AgentPex as published.
-8. **Config B (Llama 3.1 8B Instruct, no hybrid checks):** next. Same rules, prompts, variants,
-   5 reruns and temperature as A; only the judge model changes. Smoke-test JSON output first.
-9. **Configs C and D:** need `judges/structural_checks.py` for the 8 structural rules, checked
-   against the clean traces and a hand-checked sample.
+8. **Config B: running** with Qwen3.5-9B (thinking on, vLLM reasoning parser so the judge sees
+   only the final answer, as with gpt-oss in A). Same rules, prompts, variants, 5 reruns and
+   temperature as A. Llama 3.1 8B Instruct was run first and dropped: 35% unparseable answers,
+   ~16 of 45 rules flagged per answer, near-random verdicts (kept in `results/B_llama/`).
+9. **Configs C and D (hybrid judge): planned.** Code takes over every rule it can decide from the
+   trace, not only the planted ones; the LLM judges the rest.
+
+   **Rule split** (to be reviewed). Each code check returns violated / OK / not applicable /
+   unsure; *unsure* hands the rule back to the LLM.
+
+   | Group | Decided by | Rules |
+   |---|---|---|
+   | Format (message structure) | code | O03/T02 one tool call at a time; O04/T03 no text with a tool call; O07/T04 transfer sequence; O01/T01 confirm before a database change; O42/O44 user ID given by the user |
+   | Policy facts (from tool calls and the data tools returned) | code | O08 ≤5 passengers; O09/T13 same cabin on all flights; O10/O12/O30 payment limits and methods in profile; O20/T10 no modifying basic economy; O23/T11 no cabin change after a flight was flown; O27/T08 bags added not removed; O28/T09 no insurance after booking; O29 same passenger count; O32/T05 flown → transfer; O33 cancellation eligibility; O13–O16 bag allowance and cost; O36/O38/O39/O40 compensation eligibility and amounts |
+   | Judgement | LLM | O02 no invented info or opinions; O05 deny requests against policy; O06 transfer only when needed; O17 no unneeded bags; O18/O31 ask about insurance / cancellation reason; O35/O37/O41 compensation conduct; O43/O45; informational rules O11, O19, O21, O22, O34 |
+
+   The LLM's prompt lists only the rules code did not decide (same AgentPex prompt, shorter
+   list); final flags = code's flags + the LLM's flags on its own rules.
+
+   **Making the LLM part steadier** (general fixes, not tied to the planted violations):
+
+   | Fix | What it addresses | Effort |
+   |---|---|---|
+   | Applicability gate: code decides which rules apply (booking rules only if a booking happened, compensation rules only if compensation came up) and drops LLM flags on rules that don't | false alarms such as a booking rule applied to a cancellation | low |
+   | ID masking: user and reservation IDs replaced with neutral labels (USER_1, RES_1) before the LLM sees the trace | renamed IDs changed A's output verdict 59% of the time | low |
+   | Evidence check: the LLM quotes the message behind each flag; code drops flags whose quote isn't in the trace | cited violations that are not in the trace (7 of 14 in the smoke test) | medium; adds an output field for C and D (needs a decision) |
+
+   **Checking the checker** (so gains aren't only on violations we planted): checks written from
+   the policy text, never importing the injection code; the checker's output must be identical on
+   every harmless variant and its clean trace; ~30 clean traces hand-labelled for the code-owned
+   rules give precision/recall on real violations (and score A and B on real violations too);
+   all tables report code-owned and LLM-owned rules separately.
+
+   **Also before comparing configs:** estimate the rerun-noise floor (split each clean trace's 5
+   reruns into two groups and compare). Then pilot C on 30 traces, run C and D in full, and apply
+   the abandon rules (B→C, A→D, A→C). Open decisions: D's model (gpt-oss-120b to match A, or
+   GPT-5-mini), whether to add the evidence check, and how the hybrid score is set.
 
 ## Reproduce
 

@@ -1,12 +1,14 @@
-# Config B: Llama 3.1 8B Instruct, served locally with vLLM, no hybrid checks.
+# Config B: Qwen3.5-9B, served locally with vLLM, no hybrid checks.
 # Same prompts, frozen rules, variants, reruns and temperature as A_oss120b; only the model differs.
 # Run locally (not a hosted API) so rerun variance comes only from sampling.
+# (Llama 3.1 8B Instruct was run first and dropped, 2026-11-16: 35% unparseable answers and
+#  near-random verdicts; its results are kept in results/B_llama/.)
 name: B
-model: llama-3.1-8b-instruct
-hf_model: unsloth/Meta-Llama-3.1-8B-Instruct   # ungated copy of meta-llama/Llama-3.1-8B-Instruct
+model: qwen3.5-9b
+hf_model: Qwen/Qwen3.5-9B      # in /pl/active/pl_ivc-group/models/qwen (serve with HF_FAMILY=qwen)
 base_url: http://localhost:8000/v1
 temperature: 1.0               # same as A (AgentPex runs its judge at 1.0)
-extra: {}
+extra: {}                      # thinking mode on (the model's default), like gpt-oss-120b in A
 judges: [output_spec, transition_spec]
 hybrid: false
 reruns: 5

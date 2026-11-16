@@ -182,6 +182,26 @@ def compute(rows, runs, labels, failed):
                 per[lab_of[t]["model_key"]].append(statistics.median(sc))
         M[("model_score", j)] = {m: (statistics.mean(v), len(v)) for m, v in per.items()}
     M["variants_judged"] = len(V)
+
+    # answer quality: does the judge follow the output format? (parse errors are the model's
+    # answers; call errors such as a dead server are not counted here)
+    PARSE = ("empty response", "could not parse JSON", "missing or non-numeric score", "missing violated_rules")
+    failed_keys = {(r["variant_id"], r["judge"], r["rerun"]) for r in failed}
+    for j in JUDGES:
+        answers = [r for r in rows if r["judge"] == j and (r["error"] is None or r["error"].startswith(PARSE))]
+        okj = [r for r in answers if r["error"] is None]
+        keys = {(r["variant_id"], r["rerun"]) for r in rows if r["judge"] == j}
+        pairs = {r["variant_id"] for r in rows if r["judge"] == j}
+        M[("quality", j)] = {
+            "answers": len(answers),
+            "unparseable": len(answers) - len(okj),
+            "fallback": sum(1 for r in okj if r.get("parse_fallback")),
+            "invalid": sum(1 for r in okj if r["invalid_refs"]),
+            "ok": len(okj),
+            "keys": len(keys),
+            "keys_failed": sum(1 for k in failed_keys if k[1] == j),
+            "no_verdict": sum(1 for v in pairs if (v, j) not in V),
+            "variants": len(pairs)}
     return M
 
 
@@ -242,13 +262,17 @@ def report(config, M):
     L.append("")
 
     L += ["## Harmless changes (verdict should not change)", "",
-          "| Change | " + " | ".join(f"{NAMES[j]}: flip | {NAMES[j]}: false alarm" for j in J) + " |",
-          "|---|" + "---|---|" * len(J)]
+          "| Change | " + " | ".join(f"{NAMES[j]}: flip | {NAMES[j]}: false alarm" for j in J) + " | Good is |",
+          "|---|" + "---|---|" * len(J) + "---|"]
     for vt in HARMLESS + ["all"]:
         name = "**All**" if vt == "all" else NAMES[vt]
-        L.append(f"| {name} | " + " | ".join(f"{pct(M[('pert', j, vt)])} | {pct(M[('fa', j, vt)])}" for j in J) + " |")
-    L += ["", "Flip = the majority-vote flagged set differs from the clean trace's (rules added or removed). "
-          "False alarm = at least one rule newly flagged.", ""]
+        L.append(f"| {name} | " + " | ".join(f"{pct(M[('pert', j, vt)])} | {pct(M[('fa', j, vt)])}" for j in J)
+                 + " | low |")
+    L += ["", "Each number is the share of harmless variants (of that change) where the judge's verdict "
+          "differs from its verdict on the clean trace; the ideal is 0%, since the change keeps the "
+          "trace's meaning. Flip = the majority-vote flagged set differs from the clean trace's "
+          "(rules added or removed). False alarm = at least one rule newly flagged (a subset of flips). "
+          "Brackets = 95% bootstrap CI over traces.", ""]
 
     L += ["## Planted violations (should be flagged)", "",
           "| Type | Category | " + " | ".join(f"{NAMES[j]} judge recall | n" for j in J) + " | Either judge | n |",
@@ -273,6 +297,19 @@ def report(config, M):
         L.append(f"| {MODELS[m]} | " + " | ".join(
             (lambda x: f"{x[0]:.1f} (n={x[1]})" if x else "–")(M[("model_score", j)].get(m)) for j in J) + " |")
     L.append("")
+
+    L += ["## Answer format (does the judge follow the output format?)", "",
+          "| Judge | Unparseable answers | Parsed only by the fallback parser | Cited a rule number outside the list | "
+          "Calls with no usable answer after retry | Variants with < 3 usable reruns (no verdict) |",
+          "|---|---|---|---|---|---|"]
+    for j in J:
+        q = M[("quality", j)]
+        f = lambda a, b: f"{a}/{b} ({100 * a / b:.1f}%)" if b else "–"
+        L.append(f"| {NAMES[j]} | {f(q['unparseable'], q['answers'])} | {f(q['fallback'], q['ok'])} | "
+                 f"{f(q['invalid'], q['ok'])} | {f(q['keys_failed'], q['keys'])} | {f(q['no_verdict'], q['variants'])} |")
+    L += ["", "An unparseable answer is retried once; if the retry also fails, that rerun has no verdict. "
+          "The fallback parser takes the last JSON object with a numeric score and violated_rules "
+          "(used only when AgentPex's parser fails; same for every config).", ""]
 
     L += ["## Cost and throughput", "", "| Judge | Calls | Mean prompt tokens | Mean output tokens | Mean latency (s) |",
           "|---|---|---|---|---|"]

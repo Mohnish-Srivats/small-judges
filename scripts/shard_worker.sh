@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One shard of a config run on one 2-GPU node. Many of these run at once (one per Slurm job,
+# One shard of a config run on one GPU node (all GPUs Slurm gives the job serve one model copy). Many of these run at once (one per Slurm job,
 # scripts/shard_job.sbatch); they share work by claiming whole traces:
 #   - claim = mkdir results/<config>/claims/<trace_id> (atomic, so no two workers take one trace)
 #   - each worker loop writes its own results/<config>/calls_<job>_<loop>.jsonl
@@ -12,12 +12,16 @@
 set -uo pipefail
 CFG=${1:?config yaml}; MODEL=${2:?hf model id}; NAME=${3:?served name}
 LOOPS=${4:-2}; CONC=${5:-4}
-PORT=8000; GPUS=${CUDA_VISIBLE_DEVICES:-0,1}; MAX_LEN=65536
+GPUS=${CUDA_VISIBLE_DEVICES:-0,1}; MAX_LEN=65536
+# one port per job, so several jobs on one node don't share (or kill) each other's server
+# SHARD_ID/SHARD_PORT let several workers share one Slurm job (one per GPU), e.g. SHARD_ID=<job>-g1
+PORT=${SHARD_PORT:-$((8100 + ${SLURM_JOB_ID:-0} % 800))}
+export JUDGE_BASE_URL=http://localhost:$PORT/v1
 cd "$(dirname "$0")/.."
 PY=small_judges/bin/python
 CONFIG=$($PY -c "import yaml,sys; print(yaml.safe_load(open(sys.argv[1]))['name'])" "$CFG")
 RES=results/$CONFIG; CLAIMS=$RES/claims; LOGS=results/logs
-JOB=${SLURM_JOB_ID:-local}; ME="${JOB}@$(hostname -s)"
+JOB=${SHARD_ID:-${SLURM_JOB_ID:-local}}; ME="${JOB}@$(hostname -s)"
 mkdir -p "$CLAIMS" "$LOGS"
 export GPU_UTIL=0.97   # --disable-custom-all-reduce left no room for a 65k request (2026-11-15)
 log() { echo "[$(date '+%F %T')] [$ME] $*"; }
@@ -25,44 +29,29 @@ log() { echo "[$(date '+%F %T')] [$ME] $*"; }
 answers() { curl -s -m 120 "localhost:$PORT/v1/completions" -H 'Content-Type: application/json' \
     -d "{\"model\":\"$NAME\",\"prompt\":\"hi\",\"max_tokens\":1}" | grep -q choices; }
 
+SERVER_PGID=
+stop_server() {
+    [ -n "$SERVER_PGID" ] || return 0
+    kill -TERM -- -"$SERVER_PGID" 2>/dev/null; sleep 20; kill -KILL -- -"$SERVER_PGID" 2>/dev/null; sleep 5
+    SERVER_PGID=
+}
+
 start_server() {
-    pkill -u "$USER" -f "vllm serve"; sleep 20; pkill -9 -u "$USER" -f "vllm serve"; sleep 5
+    stop_server
     log "starting server"
-    scripts/serve_vllm.sh "$MODEL" "$NAME" $PORT $GPUS $MAX_LEN >> "$LOGS/vllm_${NAME}_$JOB.log" 2>&1 &
+    # own process group, so stop_server kills this job's server (and its engine workers) only
+    setsid scripts/serve_vllm.sh "$MODEL" "$NAME" $PORT $GPUS $MAX_LEN >> "$LOGS/vllm_${NAME}_$JOB.log" 2>&1 &
+    SERVER_PGID=$!
     for _ in $(seq 120); do answers && { log "server ready"; return 0; }; sleep 15; done
     log "server did not come up"; return 1
 }
 
-# traces with calls still to run, most work first (one line each: "<trace_id> <calls left>")
-todo() { $PY - "$CFG" <<'EOF'
-import json, sys, yaml
-from collections import Counter
-from pathlib import Path
-sys.path.insert(0, ".")
-cfg = yaml.safe_load(open(sys.argv[1]))
-done = set()
-for f in Path("results", cfg["name"]).glob("calls*.jsonl"):
-    for line in open(f):
-        try:
-            r = json.loads(line)
-        except json.JSONDecodeError:
-            continue
-        if r["error"] is None:
-            done.add((r["variant_id"], r["judge"], r["rerun"]))
-left = Counter()
-for lab in map(json.loads, open("data/labels/variants.jsonl")):
-    vid = f"{lab['trace_id']}__{lab['variant_type']}"
-    for j in cfg["judges"]:
-        for k in range(cfg["reruns"]):
-            left[lab["trace_id"]] += (vid, j, k) not in done
-for t, n in left.most_common():
-    if n:
-        print(t, n)
-EOF
-}
+# traces with calls still to run, most work first ("<trace_id> <calls left>"); same rule as the
+# harness: a call is done once it succeeded, or failed to parse twice (kept as a failed verdict)
+todo() { $PY harness/run.py --config "$CFG" --todo; }
 
 owner_alive() {   # claim dir holds the owning job id; "local" owners count as alive
-    local o; o=$(cat "$1/owner" 2>/dev/null | cut -d@ -f1)
+    local o; o=$(cat "$1/owner" 2>/dev/null | cut -d@ -f1); o=${o%%-*}   # <job>-g1 -> <job>
     [ -z "$o" ] && return 1
     [ "$o" = local ] && return 0
     squeue -h -j "$o" -t R 2>/dev/null | grep -q .
@@ -110,4 +99,4 @@ done
 log "worker done; $(todo | wc -l) traces still have calls left"
 [ "$(todo | wc -l)" = 0 ] && $PY analysis/metrics.py --config "$CONFIG" > "$LOGS/metrics_$CONFIG.log" 2>&1 \
     && log "metrics -> results/results.md"
-pkill -u "$USER" -f "vllm serve"
+stop_server

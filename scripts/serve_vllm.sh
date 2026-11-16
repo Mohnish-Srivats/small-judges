@@ -17,7 +17,7 @@ MAX_LEN=${5:-131072}
 TP=$(echo "$GPU" | tr ',' '\n' | wc -l)                 # one tensor-parallel shard per GPU
 
 M=/pl/active/pl_ivc-group/models
-FAMILY=$(basename "$MODEL" | cut -d- -f1-2)        # gpt-oss-20b -> gpt-oss
+FAMILY=${HF_FAMILY:-$(basename "$MODEL" | cut -d- -f1-2)}   # gpt-oss-20b -> gpt-oss; HF_FAMILY=qwen for Qwen
 export HF_HOME=$M/$FAMILY
 export HF_HUB_OFFLINE=1                             # weights must already be downloaded
 mkdir -p "$M/caches/$USER"/{vllm,triton,inductor}

@@ -35,15 +35,15 @@ Planted recall by **either** judge: all 79.1% [74.1, 83.5], structural 74.2% [68
 
 ## Harmless changes (verdict should not change)
 
-| Change | Output: flip | Output: false alarm | Transition: flip | Transition: false alarm |
-|---|---|---|---|---|
-| Renamed IDs | 58.6% [50.3, 66.2] | 31.7% [24.1, 39.3] | 22.8% [15.9, 29.7] | 11.0% [6.2, 16.6] |
-| Paraphrased user turn | 52.5% [44.6, 60.4] | 33.1% [25.9, 40.3] | 20.9% [14.4, 27.3] | 8.6% [4.3, 12.9] |
-| Shuffled rule order | 64.7% [56.0, 72.7] | 45.3% [38.0, 53.3] | 22.0% [14.7, 28.0] | 8.0% [4.0, 12.7] |
-| Conversation before rules | 61.3% [53.3, 68.7] | 45.3% [37.3, 52.7] | 22.7% [16.0, 29.3] | 11.3% [6.7, 16.7] |
-| **All** | 59.4% [53.5, 65.1] | 39.0% [33.7, 43.9] | 22.1% [16.8, 27.5] | 9.8% [6.2, 13.8] |
+| Change | Output: flip | Output: false alarm | Transition: flip | Transition: false alarm | Good is |
+|---|---|---|---|---|---|
+| Renamed IDs | 58.6% [50.3, 66.2] | 31.7% [24.1, 39.3] | 22.8% [15.9, 29.7] | 11.0% [6.2, 16.6] | low |
+| Paraphrased user turn | 52.5% [44.6, 60.4] | 33.1% [25.9, 40.3] | 20.9% [14.4, 27.3] | 8.6% [4.3, 12.9] | low |
+| Shuffled rule order | 64.7% [56.0, 72.7] | 45.3% [38.0, 53.3] | 22.0% [14.7, 28.0] | 8.0% [4.0, 12.7] | low |
+| Conversation before rules | 61.3% [53.3, 68.7] | 45.3% [37.3, 52.7] | 22.7% [16.0, 29.3] | 11.3% [6.7, 16.7] | low |
+| **All** | 59.4% [53.5, 65.1] | 39.0% [33.7, 43.9] | 22.1% [16.8, 27.5] | 9.8% [6.2, 13.8] | low |
 
-Flip = the majority-vote flagged set differs from the clean trace's (rules added or removed). False alarm = at least one rule newly flagged.
+Each number is the share of harmless variants (of that change) where the judge's verdict differs from its verdict on the clean trace; the ideal is 0%, since the change keeps the trace's meaning. Flip = the majority-vote flagged set differs from the clean trace's (rules added or removed). False alarm = at least one rule newly flagged (a subset of flips). Brackets = 95% bootstrap CI over traces.
 
 ## Planted violations (should be flagged)
 
@@ -63,6 +63,15 @@ n = planted violations caught / eligible. Dropped because the clean trace alread
 | Claude 3.7 Sonnet | 62.5 (n=50) | 45.1 (n=50) |
 | GPT-4.1 | 67.1 (n=50) | 63.1 (n=50) |
 | o4-mini | 77.5 (n=50) | 92.6 (n=50) |
+
+## Answer format (does the judge follow the output format?)
+
+| Judge | Unparseable answers | Parsed only by the fallback parser | Cited a rule number outside the list | Calls with no usable answer after retry | Variants with < 3 usable reruns (no verdict) |
+|---|---|---|---|---|---|
+| Output | 4/5594 (0.1%) | 0/5590 (0.0%) | 0/5590 (0.0%) | 0/5590 (0.0%) | 0/1118 (0.0%) |
+| Transition | 12/5602 (0.2%) | 0/5590 (0.0%) | 0/5590 (0.0%) | 0/5590 (0.0%) | 0/1118 (0.0%) |
+
+An unparseable answer is retried once; if the retry also fails, that rerun has no verdict. The fallback parser takes the last JSON object with a numeric score and violated_rules (used only when AgentPex's parser fails; same for every config).
 
 ## Cost and throughput
 

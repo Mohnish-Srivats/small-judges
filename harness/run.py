@@ -66,6 +66,32 @@ def load_variants(traces=None, types=None):
     return out
 
 
+# A parse failure is the model's answer, so it is retried only once (then kept as a failed
+# verdict and reported); call errors (server down, timeout) are retried until they succeed.
+MAX_PARSE_ATTEMPTS = 2
+PARSE_ERRORS = ("empty response", "could not parse JSON", "missing or non-numeric score", "missing violated_rules")
+
+
+def call_status(res_dir, max_parse_attempts=MAX_PARSE_ATTEMPTS):
+    """-> (done, exhausted): call keys (variant_id, judge, rerun) that succeeded in any
+    calls*.jsonl in res_dir (sharded workers write one file each), and keys that never succeeded
+    and failed to parse max_parse_attempts times. A half-written last line is skipped."""
+    done, parse_fails = set(), Counter()
+    for f in sorted(Path(res_dir).glob("calls*.jsonl")) if Path(res_dir).exists() else []:
+        for line in open(f):
+            try:
+                r = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            key = (r["variant_id"], r["judge"], r["rerun"])
+            if r["error"] is None:
+                done.add(key)
+            elif r["error"].startswith(PARSE_ERRORS):
+                parse_fails[key] += 1
+    exhausted = {k for k, n in parse_fails.items() if n >= max_parse_attempts and k not in done}
+    return done, exhausted
+
+
 def cost(usage, price):
     if not usage:
         return 0.0
@@ -84,6 +110,7 @@ def main():
     ap.add_argument("--concurrency", type=int)
     ap.add_argument("--out", help="default results/<config name>/calls.jsonl")
     ap.add_argument("--dry-run", action="store_true", help="count the calls, make none")
+    ap.add_argument("--todo", action="store_true", help="print '<trace_id> <calls left>' per trace, make none")
     args = ap.parse_args()
 
     load_env()
@@ -96,26 +123,23 @@ def main():
     out = Path(args.out or REPO / "results" / cfg["name"] / "calls.jsonl")
     out.parent.mkdir(parents=True, exist_ok=True)
 
-    # a call is done if it succeeded in any calls*.jsonl next to `out` (sharded workers write
-    # one file each); a half-written last line from a killed worker is skipped
-    done = set()
-    for f in sorted(out.parent.glob("calls*.jsonl")) if out.parent.exists() else []:
-        for line in open(f):
-            try:
-                r = json.loads(line)
-            except json.JSONDecodeError:
-                continue
-            if r["error"] is None:
-                done.add((r["variant_id"], r["judge"], r["rerun"]))
+    done, exhausted = call_status(out.parent, cfg.get("max_parse_attempts", MAX_PARSE_ATTEMPTS))
+    if args.todo:                                   # used by scripts/shard_worker.sh
+        left = Counter(v["label"]["trace_id"] for v in variants for j in cfg["judges"] for k in range(reruns)
+                       if (v["variant_id"], j, k) not in done | exhausted)
+        for t, n in left.most_common():
+            print(t, n)
+        return
     rules = {j: load_rules(j) for j in cfg["judges"]}
     jobs = [(v, j, k) for v in variants for j in cfg["judges"] for k in range(reruns)
-            if (v["variant_id"], j, k) not in done]
+            if (v["variant_id"], j, k) not in done | exhausted]
     print(f"{cfg['name']}: {len(variants)} variants x {len(cfg['judges'])} judges x {reruns} reruns; "
-          f"{len(done)} already done, {len(jobs)} to run -> {out}")
+          f"{len(done)} already done, {len(exhausted)} unparseable after {cfg.get('max_parse_attempts', MAX_PARSE_ATTEMPTS)} "
+          f"tries (kept as failed), {len(jobs)} to run -> {out}", flush=True)
     if args.dry_run or not jobs:
         return
 
-    be = Backend(cfg["model"], base_url=cfg.get("base_url"), temperature=cfg["temperature"], **(cfg.get("extra") or {}))
+    be = Backend(cfg["model"], base_url=os.environ.get("JUDGE_BASE_URL") or cfg.get("base_url"), temperature=cfg["temperature"], **(cfg.get("extra") or {}))
     lock, stats, t0 = threading.Lock(), Counter(), time.time()
 
     def run(job):
@@ -131,7 +155,7 @@ def main():
                "usage": r.usage, "latency_s": r.latency_s, "attempts": r.attempts,
                "finish_reason": r.finish_reason, "cost_usd": cost(r.usage, cfg["price_per_mtok"]),
                "prompt_sha256": r.prompt_sha256, "position_ids": r.position_ids,
-               "error": r.error, "raw_text": r.raw_text, "time": time.strftime("%Y-%m-%dT%H:%M:%S")}
+               "error": r.error, "parse_fallback": r.parse_fallback, "raw_text": r.raw_text, "time": time.strftime("%Y-%m-%dT%H:%M:%S")}
         with lock:
             with open(out, "a") as f:
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")
