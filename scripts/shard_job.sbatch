@@ -2,8 +2,8 @@
 # One 2-GPU shard of a config run (see scripts/shard_worker.sh). Submit several:
 #   for i in 1 2 3; do sbatch scripts/shard_job.sbatch; done
 # Override the config/model with: sbatch --export=ALL,CFG=...,MODEL=...,NAME=... scripts/shard_job.sbatch
-# Config B (Llama 3.1 8B fits on one GPU):
-#   sbatch --gres=gpu:a100:1 --export=ALL,CFG=harness/configs/B.yaml,MODEL=unsloth/Meta-Llama-3.1-8B-Instruct,NAME=llama-3.1-8b-instruct scripts/shard_job.sbatch
+# Config B (Qwen3.5-9B fits on one GPU; thinking split off by the qwen3 reasoning parser):
+#   VLLM_EXTRA="--reasoning-parser qwen3" sbatch --gres=gpu:a100:1 --export=ALL,CFG=harness/configs/B.yaml,MODEL=Qwen/Qwen3.5-9B,NAME=qwen3.5-9b,HF_FAMILY=qwen scripts/shard_job.sbatch
 #SBATCH --job-name=sj-shard
 #SBATCH --partition=blanca-curc-gpu
 #SBATCH --account=blanca-curc-gpu

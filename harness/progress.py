@@ -44,12 +44,17 @@ def main():
             else:
                 errors[r["error"][:60]] += 1
         per_file[f.stem] = n
-    left = total - len(done)
+    import sys
+    sys.path.insert(0, str(REPO / "harness"))
+    from run import MAX_PARSE_ATTEMPTS, call_status     # same rule as the harness
+    exhausted = call_status(res, cfg.get("max_parse_attempts", MAX_PARSE_ATTEMPTS))[1]
+    left = total - len(done) - len(exhausted)
     rate = sum(recent.values()) / args.window          # calls per minute, all workers
     eta = (now + timedelta(minutes=left / rate)).strftime("%a %H:%M") if rate else "-"
 
     print(f"{now:%Y-%m-%d %H:%M}  {cfg['name']}")
-    print(f"  done {len(done):>6} / {total}  ({100 * len(done) / total:.1f}%)   left {left}")
+    print(f"  done {len(done):>6} / {total}  ({100 * len(done) / total:.1f}%)   "
+          f"failed for good {len(exhausted)} (unparseable twice)   left {left}")
     print(f"  speed (last {args.window} min) {rate:.1f} calls/min   ETA {eta}")
     print("  per worker file (done total / last %d min):" % args.window)
     for k, n in per_file.items():

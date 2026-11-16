@@ -48,46 +48,54 @@ Confirmation deleted is 2 short of the planned 50 per type (accepted). Rule orde
 layout replaced the planned JSON-key reorder and whitespace reflow, which never reach AgentPex's
 output judge and would only have measured rerun noise.
 
-## Config A results (gpt-oss-120b, done 2026-11-15)
+## Results: A vs B
 
-AgentPex's output and transition judges, unchanged except for the `violated_rules` field, run on
-all 1,118 variants × 2 judges × 5 reruns = 11,180 calls (all succeeded; 0 cited rule numbers out
-of range). Judge model: gpt-oss-120b in place of GPT-5-mini (free; see step 7 below). Full tables:
-`results/results.md`.
+Same rules, prompts, 1,118 variants, 2 judges and 5 reruns (11,180 calls each); only the judge
+model differs. **A** = AgentPex's judges on gpt-oss-120b (free stand-in for GPT-5-mini; all calls
+succeeded). **B** = the same on Qwen3.5-9B (0.3% of calls had no usable answer after one retry).
+Full tables: `results/results.md` (A), `results/results_B.md` (B).
 
-| Metric | Output judge | Transition judge | Good is |
-|---|---|---|---|
-| Rerun flip rate (clean, per trace × rule) | 7.5% [6.7, 8.1] | 9.0% [7.5, 10.7] | low |
-| Clean traces with ≥1 rule that flips across reruns | 94.7% [90.7, 98.0] | 66.0% [58.7, 74.0] | low |
-| Perturbation flip rate (all harmless) | 59.4% [53.5, 65.1] | 22.1% [16.8, 27.5] | low |
-| False alarms (all harmless) | 39.0% [33.7, 43.9] | 9.8% [6.2, 13.8] | low |
-| Planted recall (all types) | 68.8% [63.6, 74.1] | 94.7% [90.4, 98.3] | high |
-| Planted recall, structural | 57.7% [50.5, 64.7] | 94.7% [90.4, 98.3] | high |
-| Planted recall, semantic | 87.7% [81.1, 93.4] | – | high |
+| Metric | Good is | A (gpt-oss-120b) | B (Qwen3.5-9B) | Better |
+|---|---|---|---|---|
+| Rerun flip rate, output | low | 7.5% [6.7, 8.1] | 9.2% [8.4, 10.0] | **A** |
+| Rerun flip rate, transition | low | 9.0% [7.5, 10.7] | 14.9% [13.0, 16.7] | **A** |
+| Harmless-change flip rate, output | low | 59.4% [53.5, 65.1] | 45.0% [38.9, 50.3] | **B** |
+| Harmless-change flip rate, transition | low | 22.1% [16.8, 27.5] | 26.9% [22.2, 32.2] | A (overlap) |
+| False alarms, output | low | 39.0% [33.7, 43.9] | 27.9% [22.6, 32.9] | **B** |
+| False alarms, transition | low | 9.8% [6.2, 13.8] | 14.4% [11.4, 17.8] | A (overlap) |
+| Planted recall, structural (output) | high | 57.7% [50.5, 64.7] | 34.1% [27.6, 40.6] | **A** |
+| Planted recall, transition | high | 94.7% [90.4, 98.3] | 56.9% [48.2, 64.6] | **A** |
+| Planted recall, semantic (subjective comment) | high | 87.7% [81.1, 93.4] | 96.1% [92.2, 99.2] | **B** |
+| Planted recall, either judge | high | 79.1% [74.1, 83.5] | 65.8% [61.7, 70.1] | **A** |
 
-Verdict = majority vote over 5 reruns; brackets are 95% bootstrap CIs over traces.
+Verdict = majority vote over 5 reruns; brackets are 95% bootstrap CIs over traces. **Bold** =
+the CIs do not overlap; "overlap" = the gap may be noise (paired tests still to do).
 
-- **Rerun noise:** identical reruns move the output score by a median of 32 points (0–100 scale).
-- **Harmless changes:** the output judge's flagged rules change on 59% of harmless variants, about
-  equally for all four changes; the transition judge is much steadier (22%).
-- **Missed violations:** the output judge catches only 55% of text merged into a tool call and 48.5%
-  of deleted user-ID checks; the transition judge catches ~95% of structural plants.
-- **Structural rules cause much of the noise:** the 8 structural rules (O01, O03, O04, O42, O44, T01–T03)
-  are 8 of 58 rules but account for 41% of rerun flips and 45% of harmless-change flips; O03 and O04
-  are the two most-flipping rules. This is the case for the hybrid checks (Configs C and D).
-- **Still to do:** estimate the rerun-noise floor for the perturbation flip rate (split each trace's 5
-  clean reruns into two groups and compare), so harmless changes aren't blamed for plain noise.
+- **Rerun noise:** identical reruns move the output score by a median of 32 (A) and 35 (B) points
+  on the 0–100 scale.
+- **B is worse on structure:** it mostly misses text merged into a tool call (output judge 9% vs
+  55%; transition 41% vs 96%) and deleted user-ID checks (28% vs 49%), and its verdicts change
+  more between reruns.
+- **B is as good or better on judgement:** it catches 96% of subjective comments, and its output
+  judge is less moved by harmless edits. Caution: B is more lenient (~1.5 rules flagged per answer
+  vs ~1.9, higher scores), and a judge that flags less has fewer chances to flip.
+- **Structural rules cause much of A's noise:** the 8 structural rules (O01, O03, O04, O42, O44,
+  T01–T03) are 8 of 58 rules but account for 41% of A's rerun flips and 45% of its harmless-change
+  flips. B's weak spot is the same group, which is the case for the hybrid checks (Configs C and D).
+- **Still to do:** paired A-vs-B tests, and the rerun-noise floor for the harmless-change flip
+  rate (split each clean trace's 5 reruns into two groups and compare).
 
 **Compute**
 
-| | |
-|---|---|
-| Hardware | 2× NVIDIA A100-PCIE-40GB (model split across both, tensor parallel) |
-| Server | vLLM 0.21, gpt-oss-120b (MXFP4), 65,536-token context, 97% GPU memory, ~107k-token KV cache, prefix caching (~80% hit rate) |
-| Load | 8 calls in flight per 2-GPU server |
-| Tokens | ~151M prompt + ~32M output (mean per call: output judge 7.7k in / 3.4k out; transition judge 19.3k in / 2.4k out, reasoning included) |
-| Speed | ~10 calls/min per 2-GPU server; mean latency 52 s (output judge), 40 s (transition judge) |
-| Time on 2 GPUs | **~19 h** (11,180 calls ÷ ~10/min), i.e. ~37 A100-hours |
+| | A (gpt-oss-120b) | B (Qwen3.5-9B) |
+|---|---|---|
+| Hardware | 2× NVIDIA A100-PCIE-40GB per model copy (tensor parallel) | 1× NVIDIA A100-PCIE-40GB per model copy |
+| Server | vLLM 0.21, MXFP4 weights, 65,536-token context, ~107k-token KV cache, prefix caching | vLLM 0.21, bf16 weights, 65,536-token context, thinking on with the `qwen3` reasoning parser, prefix caching |
+| Load | 8 calls in flight per server | 8 calls in flight per server |
+| Tokens | ~151M prompt + ~32M output | ~170M prompt + ~68M output |
+| Mean per call (in / out, reasoning included) | output 7.7k / 3.4k; transition 19.3k / 2.4k | output 8.3k / 7.3k; transition 22.1k / 4.8k |
+| Speed | ~10 calls/min per 2-GPU server | ~3.5 calls/min per GPU |
+| Time on 2 GPUs | **~19 h** (~37 A100-hours) | **~26 h** (~51 A100-hours) |
 
 ## Next steps
 
@@ -121,10 +129,10 @@ Verdict = majority vote over 5 reruns; brackets are 95% bootstrap CIs over trace
 6. **Pilot: done** (30 traces, checked before the full run); metrics in `analysis/metrics.py`.
 7. **Config A: done** with gpt-oss-120b, the free stand-in for GPT-5-mini (results above). The
    results describe AgentPex's method with an open model, not AgentPex as published.
-8. **Config B: running** with Qwen3.5-9B (thinking on, vLLM reasoning parser so the judge sees
+8. **Config B: done** (results above) with Qwen3.5-9B (thinking on, vLLM reasoning parser so the judge sees
    only the final answer, as with gpt-oss in A). Same rules, prompts, variants, 5 reruns and
    temperature as A. Llama 3.1 8B Instruct was run first and dropped: 35% unparseable answers,
-   ~16 of 45 rules flagged per answer, near-random verdicts (kept in `results/B_llama/`).
+   ~16 of 45 rules flagged per answer, near-random verdicts.
 9. **Configs C and D (hybrid judge): planned.** Code takes over every rule it can decide from the
    trace, not only the planted ones; the LLM judges the rest.
 

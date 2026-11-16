@@ -2,7 +2,7 @@
 # Same prompts, frozen rules, variants, reruns and temperature as A_oss120b; only the model differs.
 # Run locally (not a hosted API) so rerun variance comes only from sampling.
 # (Llama 3.1 8B Instruct was run first and dropped, 2026-11-16: 35% unparseable answers and
-#  near-random verdicts; its results are kept in results/B_llama/.)
+#  near-random verdicts; results deleted.)
 name: B
 model: qwen3.5-9b
 hf_model: Qwen/Qwen3.5-9B      # in /pl/active/pl_ivc-group/models/qwen (serve with HF_FAMILY=qwen)

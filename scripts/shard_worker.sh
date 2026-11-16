@@ -98,5 +98,5 @@ while alive; do
 done
 log "worker done; $(todo | wc -l) traces still have calls left"
 [ "$(todo | wc -l)" = 0 ] && $PY analysis/metrics.py --config "$CONFIG" > "$LOGS/metrics_$CONFIG.log" 2>&1 \
-    && log "metrics -> results/results.md"
+    && log "metrics written ($(tail -1 "$LOGS/metrics_$CONFIG.log"))"
 stop_server
