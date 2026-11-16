@@ -1,5 +1,5 @@
 # Config B: Qwen3.5-9B, served locally with vLLM, no hybrid checks.
-# Same prompts, frozen rules, variants, reruns and temperature as A_oss120b; only the model differs.
+# Same prompts, frozen rules, variants, reruns and temperature as A; only the model differs.
 # Run locally (not a hosted API) so rerun variance comes only from sampling.
 # (Llama 3.1 8B Instruct was run first and dropped, 2026-11-16: 35% unparseable answers and
 #  near-random verdicts; results deleted.)

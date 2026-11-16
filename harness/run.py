@@ -1,9 +1,9 @@
 """Run one config on the frozen variants: every (variant, judge, rerun) is one judge call, logged
 as one JSONL row in results/<config>/calls.jsonl.
 
-    small_judges/bin/python harness/run.py --config harness/configs/A_oss120b.yaml --pilot
-    small_judges/bin/python harness/run.py --config harness/configs/A_oss120b.yaml --variants clean
-    small_judges/bin/python harness/run.py --config harness/configs/A_oss120b.yaml          # everything
+    small_judges/bin/python harness/run.py --config harness/configs/A.yaml --pilot
+    small_judges/bin/python harness/run.py --config harness/configs/A.yaml --variants clean
+    small_judges/bin/python harness/run.py --config harness/configs/A.yaml          # everything
 
 Resumes: rows that already succeeded are skipped, so a crash or rate limit costs nothing.
 A failed call is logged with its error (never dropped) and retried on the next run.

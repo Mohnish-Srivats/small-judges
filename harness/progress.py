@@ -1,6 +1,6 @@
 """How far a config run has got: calls done / left, per-node speed, errors, and an ETA.
 
-    small_judges/bin/python harness/progress.py                 # A_oss120b
+    small_judges/bin/python harness/progress.py                 # A
     small_judges/bin/python harness/progress.py --config B
     watch -n 60 small_judges/bin/python harness/progress.py     # live
 """
@@ -16,7 +16,7 @@ REPO = Path(__file__).resolve().parents[1]
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default="A_oss120b")
+    ap.add_argument("--config", default="A")
     ap.add_argument("--window", type=int, default=30, help="minutes used for the speed / ETA")
     args = ap.parse_args()
     import yaml

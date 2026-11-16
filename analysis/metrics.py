@@ -1,7 +1,7 @@
 """Metrics for one config's run -> a Markdown report.
 
-    small_judges/bin/python analysis/metrics.py --config A_oss120b            # -> results/results.md
-    small_judges/bin/python analysis/metrics.py --config A_oss120b --out x.md
+    small_judges/bin/python analysis/metrics.py --config A            # -> results/results_A.md
+    small_judges/bin/python analysis/metrics.py --config A --out x.md
 
 Definitions (CLAUDE.md):
   verdict          per (variant, judge, rule): flagged if flagged in more than half of the
@@ -325,11 +325,10 @@ def report(config, M):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", required=True)
-    ap.add_argument("--out", help="default results/results.md for A_oss120b, else results/results_<config>.md")
+    ap.add_argument("--out", help="default results/results_<config>.md")
     args = ap.parse_args()
     M = compute(*load(args.config))
-    out = args.out or str(REPO / "results" / ("results.md" if args.config == "A_oss120b"
-                                              else f"results_{args.config}.md"))
+    out = args.out or str(REPO / "results" / f"results_{args.config}.md")
     Path(out).write_text(report(args.config, M))
     print(f"-> {out}")
 

@@ -1,6 +1,6 @@
-# Results: config A_oss120b
+# Results: config A
 
-Judge model: see `harness/configs/A_oss120b.yaml`. Traces with complete clean verdicts: 150. Variant × judge verdicts: 2236. Calls: 11180 succeeded, 0 failed (not retried successfully), 13244 rows logged. Run window: 2026-11-12T13:24:06 → 2026-11-15T17:58:31.
+Judge model: see `harness/configs/A.yaml`. Traces with complete clean verdicts: 150. Variant × judge verdicts: 2236. Calls: 11180 succeeded, 0 failed (not retried successfully), 13244 rows logged. Run window: 2026-11-12T13:24:06 → 2026-11-15T17:58:31.
 
 Each verdict is the majority vote over the reruns (a rule counts as flagged if more than half of the reruns flag it). Brackets are 95% bootstrap CIs over traces (1,000 resamples).
 

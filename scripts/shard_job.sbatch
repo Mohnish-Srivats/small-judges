@@ -15,5 +15,5 @@
 #SBATCH --time=1-00:00:00
 #SBATCH --output=results/logs/shard_%j.log
 cd "${SLURM_SUBMIT_DIR:-$(dirname "$0")/..}"
-exec scripts/shard_worker.sh "${CFG:-harness/configs/A_oss120b.yaml}" \
+exec scripts/shard_worker.sh "${CFG:-harness/configs/A.yaml}" \
     "${MODEL:-openai/gpt-oss-120b}" "${NAME:-gpt-oss-120b}" "${LOOPS:-2}" "${CONC:-4}"

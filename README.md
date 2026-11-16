@@ -53,7 +53,7 @@ output judge and would only have measured rerun noise.
 Same rules, prompts, 1,118 variants, 2 judges and 5 reruns (11,180 calls each); only the judge
 model differs. **A** = AgentPex's judges on gpt-oss-120b (free stand-in for GPT-5-mini; all calls
 succeeded). **B** = the same on Qwen3.5-9B (0.3% of calls had no usable answer after one retry).
-Full tables: `results/results.md` (A), `results/results_B.md` (B).
+Full tables: `results/results_A.md` (A), `results/results_B.md` (B).
 
 | Metric | Good is | A (gpt-oss-120b) | B (Qwen3.5-9B) | Better |
 |---|---|---|---|---|
@@ -119,7 +119,7 @@ the CIs do not overlap; "overlap" = the gap may be noise (paired tests still to 
      short "yes"; in 32 more the "yes" also carries information, so deleting it would plant a
      second problem.
    - Planted total 384 (≥300).
-5. **Harness: built** (`harness/run.py`, configs `A.yaml` for GPT-5-mini and `A_oss120b.yaml`).
+5. **Harness: built** (`harness/run.py`, configs `A.yaml` (gpt-oss-120b, the run reported here) and `A_gpt5mini.yaml` (GPT-5-mini, not run)).
    One JSONL row per call (flagged rule IDs, score, tokens, latency, cost, raw response, error)
    in `results/<config>/calls.jsonl`; resumes after a crash; failed calls are logged and
    retried, never dropped. Tested live on 14 calls.
@@ -196,7 +196,7 @@ small_judges/bin/python scripts/smoke_judge.py --base-url http://localhost:8000/
 - `harness/run.py` + `harness/configs/`: runs a config over the variants, one row per call
 - `scripts/shard_job.sbatch` + `scripts/shard_worker.sh`: run a config across many GPU nodes
   (traces claimed one at a time; servers restarted if they hang); `harness/progress.py`: done/left
-- `results/results.md`: Config A tables (`analysis/metrics.py`)
+- `results/results_A.md`, `results/results_B.md`: tables per config (`analysis/metrics.py`)
 - `judges/agentpex_bridge.py`: runs AgentPex's extraction and judge code against any
   OpenAI-compatible server and logs tokens/latency
 - `scripts/`: `serve_vllm.sh` (local model server), `smoke_judge.py` (quick judge check)
