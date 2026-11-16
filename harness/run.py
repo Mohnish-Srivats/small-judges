@@ -96,10 +96,15 @@ def main():
     out = Path(args.out or REPO / "results" / cfg["name"] / "calls.jsonl")
     out.parent.mkdir(parents=True, exist_ok=True)
 
+    # a call is done if it succeeded in any calls*.jsonl next to `out` (sharded workers write
+    # one file each); a half-written last line from a killed worker is skipped
     done = set()
-    if out.exists():
-        for line in open(out):
-            r = json.loads(line)
+    for f in sorted(out.parent.glob("calls*.jsonl")) if out.parent.exists() else []:
+        for line in open(f):
+            try:
+                r = json.loads(line)
+            except json.JSONDecodeError:
+                continue
             if r["error"] is None:
                 done.add((r["variant_id"], r["judge"], r["rerun"]))
     rules = {j: load_rules(j) for j in cfg["judges"]}

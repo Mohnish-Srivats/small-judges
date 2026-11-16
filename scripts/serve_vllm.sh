@@ -48,4 +48,5 @@ exec "$ROOT/small_judges/bin/vllm" serve "$SNAP" \
     --tensor-parallel-size "$TP" \
     --max-model-len "$MAX_LEN" \
     --gpu-memory-utilization "${GPU_UTIL:-0.90}" \
-    --enable-prefix-caching
+    --enable-prefix-caching \
+    ${VLLM_EXTRA:-}                                  # e.g. VLLM_EXTRA=--disable-custom-all-reduce

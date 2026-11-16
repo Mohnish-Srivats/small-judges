@@ -1,1 +1,15 @@
-# config B
+# Config B: Llama 3.1 8B Instruct, served locally with vLLM, no hybrid checks.
+# Same prompts, frozen rules, variants, reruns and temperature as A_oss120b; only the model differs.
+# Run locally (not a hosted API) so rerun variance comes only from sampling.
+name: B
+model: llama-3.1-8b-instruct
+hf_model: unsloth/Meta-Llama-3.1-8B-Instruct   # ungated copy of meta-llama/Llama-3.1-8B-Instruct
+base_url: http://localhost:8000/v1
+temperature: 1.0               # same as A (AgentPex runs its judge at 1.0)
+extra: {}
+judges: [output_spec, transition_spec]
+hybrid: false
+reruns: 5
+concurrency: 8
+price_per_mtok: {input: 0, cached_input: 0, output: 0}   # local; GPU time is reported instead
+prompt_version: agentpex@2ccae0a+violated_rules-fini_state

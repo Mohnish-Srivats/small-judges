@@ -41,7 +41,9 @@ MODELS = {"claude-3-7-sonnet": "Claude 3.7 Sonnet", "gpt-4.1": "GPT-4.1", "o4-mi
 # ---------------------------------------------------------------- load
 
 def load(config):
-    rows = [json.loads(line) for line in open(REPO / "results" / config / "calls.jsonl")]
+    # calls.jsonl plus one calls_<job>_<n>.jsonl per sharded worker (scripts/shard_worker.sh)
+    rows = [json.loads(line) for f in sorted((REPO / "results" / config).glob("calls*.jsonl"))
+            for line in open(f) if line.strip()]
     labels = {}
     for line in open(REPO / "data" / "labels" / "variants.jsonl"):
         lab = json.loads(line)
@@ -286,11 +288,13 @@ def report(config, M):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", required=True)
-    ap.add_argument("--out", default=str(REPO / "results" / "results.md"))
+    ap.add_argument("--out", help="default results/results.md for A_oss120b, else results/results_<config>.md")
     args = ap.parse_args()
     M = compute(*load(args.config))
-    Path(args.out).write_text(report(args.config, M))
-    print(f"-> {args.out}")
+    out = args.out or str(REPO / "results" / ("results.md" if args.config == "A_oss120b"
+                                              else f"results_{args.config}.md"))
+    Path(out).write_text(report(args.config, M))
+    print(f"-> {out}")
 
 
 if __name__ == "__main__":

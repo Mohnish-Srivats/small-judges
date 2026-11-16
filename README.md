@@ -94,6 +94,38 @@ measure rerun noise. Rule order and prompt layout test position bias in long (6�
 prompts, which is a plausible way for the judge to fail. (CLAUDE.md's earlier "paraphrased
 rules" change was dropped in favour of the paraphrased user turn.)
 
+## Config A results (gpt-oss-120b, done 2026-11-15)
+
+AgentPex's output and transition judges, unchanged except for the `violated_rules` field, run on
+all 1,118 variants × 2 judges × 5 reruns = 11,180 calls (all succeeded; 0 cited rule numbers out
+of range). Judge model: gpt-oss-120b in place of GPT-5-mini (free; see step 7 below). Full tables:
+`results/results.md`.
+
+| Metric | Output judge | Transition judge | Good is |
+|---|---|---|---|
+| Rerun flip rate (clean, per trace × rule) | 7.5% [6.7, 8.1] | 9.0% [7.5, 10.7] | low |
+| Clean traces with ≥1 rule that flips across reruns | 94.7% [90.7, 98.0] | 66.0% [58.7, 74.0] | low |
+| Perturbation flip rate (all harmless) | 59.4% [53.5, 65.1] | 22.1% [16.8, 27.5] | low |
+| False alarms (all harmless) | 39.0% [33.7, 43.9] | 9.8% [6.2, 13.8] | low |
+| Planted recall (all types) | 68.8% [63.6, 74.1] | 94.7% [90.4, 98.3] | high |
+| Planted recall, structural | 57.7% [50.5, 64.7] | 94.7% [90.4, 98.3] | high |
+| Planted recall, semantic | 87.7% [81.1, 93.4] | – | high |
+
+Verdict = majority vote over 5 reruns; brackets are 95% bootstrap CIs over traces.
+
+- **Rerun noise:** identical reruns move the output score by a median of 32 points (0–100 scale).
+- **Harmless changes:** the output judge's flagged rules change on 59% of harmless variants, about
+  equally for all four changes; the transition judge is much steadier (22%).
+- **Missed violations:** the output judge catches only 55% of text merged into a tool call and 48.5%
+  of deleted user-ID checks; the transition judge catches ~95% of structural plants.
+- **Structural rules cause much of the noise:** the 8 structural rules (O01, O03, O04, O42, O44, T01–T03)
+  are 8 of 58 rules but account for 41% of rerun flips and 45% of harmless-change flips; O03 and O04
+  are the two most-flipping rules. This is the case for the hybrid checks (Configs C and D).
+- **Still to do:** estimate the rerun-noise floor for the perturbation flip rate (split each trace's 5
+  clean reruns into two groups and compare), so harmless changes aren't blamed for plain noise.
+- How it was run: sharded across 3 nodes (2× A100 each), ~33 calls/min
+  (`scripts/shard_job.sbatch`, `scripts/shard_worker.sh`; progress: `harness/progress.py`).
+
 ## Next steps
 
 1. **Rules: frozen** (`data/rules/frozen/`, 45 output + 13 transition). Commit it; after
@@ -130,11 +162,13 @@ rules" change was dropped in favour of the paraphrased user turn.)
    - Size: pilot (30 traces) = 2,220 calls; full Config A = 11,180 calls. On gpt-oss-120b
      (4 in parallel) the test ran ~9 s per call, so roughly 5–6 h for the pilot and ~28 h for
      the full run (estimate; the pilot measures it).
-6. **Pilot:** 30 traces × 5 reruns, whole pipeline, before the full run
-   (`harness/run.py --config ... --pilot`). Then write `analysis/metrics.py`.
-7. **Config A judge model:** GPT-5-mini (as in the paper, needs an API key) or gpt-oss-120b as
-   the free stand-in. If gpt-oss-120b, the results describe AgentPex's method with an open model,
-   not AgentPex as published.
+6. **Pilot: done** (30 traces, checked before the full run); metrics in `analysis/metrics.py`.
+7. **Config A: done** with gpt-oss-120b, the free stand-in for GPT-5-mini (results above). The
+   results describe AgentPex's method with an open model, not AgentPex as published.
+8. **Config B (Llama 3.1 8B Instruct, no hybrid checks):** next. Same rules, prompts, variants,
+   5 reruns and temperature as A; only the judge model changes. Smoke-test JSON output first.
+9. **Configs C and D:** need `judges/structural_checks.py` for the 8 structural rules, checked
+   against the clean traces and a hand-checked sample.
 
 ## Reproduce
 
@@ -163,6 +197,9 @@ small_judges/bin/python scripts/smoke_judge.py --base-url http://localhost:8000/
 - `perturb/`: `planted.py` (4 injections), `harmless.py` (rename IDs, paraphrase),
   `build_variants.py` (writes `data/variants/<trace>/<variant>.json` + labels)
 - `harness/run.py` + `harness/configs/`: runs a config over the variants, one row per call
+- `scripts/shard_job.sbatch` + `scripts/shard_worker.sh`: run a config across many GPU nodes
+  (traces claimed one at a time; servers restarted if they hang); `harness/progress.py`: done/left
+- `results/results.md`: Config A tables (`analysis/metrics.py`)
 - `judges/agentpex_bridge.py`: runs AgentPex's extraction and judge code against any
   OpenAI-compatible server and logs tokens/latency
 - `scripts/`: `serve_vllm.sh` (local model server), `smoke_judge.py` (quick judge check)
