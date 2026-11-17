@@ -1,1 +1,18 @@
-# config C
+# Config C: Qwen3.5-9B + hybrid checks (judges/hybrid_judge.py).
+# Same as B except: code (judges/structural_checks.py) decides the rules it can settle from the
+# trace; the LLM judges the rest with AgentPex's prompt listing only those rules.
+name: C
+model: qwen3.5-9b
+hf_model: Qwen/Qwen3.5-9B      # in /pl/active/pl_ivc-group/models/qwen (serve with HF_FAMILY=qwen)
+base_url: http://localhost:8000/v1
+temperature: 1.0
+extra: {}                      # thinking on; serve with VLLM_EXTRA="--reasoning-parser qwen3", as B
+judges: [output_spec, transition_spec]
+hybrid: true
+hybrid_options:                # TO DECIDE before the run (README step 9); identical in C and D
+  mask_ids: false              # neutral labels for user/reservation/payment IDs before the LLM
+  gate: false                  # drop LLM flags on O17/O18/O22/O43 when the situation never occurs
+reruns: 5
+concurrency: 8
+price_per_mtok: {input: 0, cached_input: 0, output: 0}
+prompt_version: agentpex@2ccae0a+violated_rules-fini_state+hybrid

@@ -196,8 +196,14 @@ the CIs do not overlap; "overlap" = the gap may be noise (paired tests still to 
    only the final answer, as with gpt-oss in A). Same rules, prompts, variants, 5 reruns and
    temperature as A. Llama 3.1 8B Instruct was run first and dropped: 35% unparseable answers,
    ~16 of 45 rules flagged per answer, near-random verdicts.
-9. **Configs C and D (hybrid judge): planned.** Code takes over every rule it can decide from the
-   trace, not only the planted ones; the LLM judges the rest.
+9. **Configs C and D (hybrid judge): built, not yet run.** Code takes over every rule it can decide
+   from the trace, not only the planted ones; the LLM judges the rest. Code:
+   `judges/structural_checks.py` (26 output + 10 transition rules), `judges/hybrid_judge.py`
+   (routing, merge, optional ID masking and gate), configs `C.yaml` (Qwen3.5-9B) and `D.yaml`
+   (gpt-oss-120b); tests in `tests/test_structural_checks.py` (rule cases, identical verdicts on
+   all 227 harmless variants of the 120 development traces, masking makes all renamed-ID variants
+   identical). Developed without the 30 hand-labelling traces. On a clean trace the LLM still
+   judges a median of 19 of 45 output rules and 3 of 13 transition rules.
 
    **Rule split** (to be reviewed). Each code check returns violated / OK / not applicable /
    unsure; *unsure* hands the rule back to the LLM.
@@ -251,6 +257,7 @@ small_judges/bin/python scripts/smoke_judge.py --base-url http://localhost:8000/
 - `data/traces/`: the normalized traces + `airline_env.json` (policy and tool schema)
 - `data/rules/gpt-oss-120b/`: raw extracted rules + provenance (model, commit, date, LLM calls)
 - `data/rules/frozen/`: the rule set every config uses, with `REPAIRS.md` (edit log) and hashes
+- `judges/structural_checks.py`, `judges/hybrid_judge.py`: code checks and the hybrid judge (C, D)
 - `judges/llm_judge.py`: the judge every config uses (AgentPex's prompts + `violated_rules`,
   rule-order and conversation-first hooks, direct model calls with token/latency logging)
 - `tests/test_llm_judge.py`: checks the prompt matches AgentPex's exactly

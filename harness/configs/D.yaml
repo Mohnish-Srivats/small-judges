@@ -1,1 +1,17 @@
-# config D
+# Config D: gpt-oss-120b + hybrid checks (judges/hybrid_judge.py).
+# Same as A except for the hybrid checks, so A -> D isolates the effect of the code checks.
+# (CLAUDE.md names GPT-5-mini for D; A was run on gpt-oss-120b, so D uses it too. TO CONFIRM.)
+name: D
+model: gpt-oss-120b
+base_url: http://localhost:8000/v1
+temperature: 1.0
+extra: {}
+judges: [output_spec, transition_spec]
+hybrid: true
+hybrid_options:                # TO DECIDE before the run; identical in C and D
+  mask_ids: false
+  gate: false
+reruns: 5
+concurrency: 8
+price_per_mtok: {input: 0, cached_input: 0, output: 0}
+prompt_version: agentpex@2ccae0a+violated_rules-fini_state+hybrid

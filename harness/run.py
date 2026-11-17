@@ -23,6 +23,7 @@ import yaml
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
+from judges.hybrid_judge import hybrid_judge  # noqa: E402
 from judges.llm_judge import Backend, judge, load_rules  # noqa: E402
 
 VARIANTS = REPO / "data" / "variants"
@@ -115,8 +116,8 @@ def main():
 
     load_env()
     cfg = yaml.safe_load(open(args.config))
-    if cfg.get("hybrid"):
-        sys.exit("hybrid configs (C, D) need judges/structural_checks.py, which is not built yet")
+    hybrid = bool(cfg.get("hybrid"))
+    hopts = cfg.get("hybrid_options") or {}
     reruns = args.reruns or cfg["reruns"]
     traces = set(args.traces or []) | (pilot_traces() if args.pilot else set())
     variants = load_variants(traces or None, set(args.variants) if args.variants else None)
@@ -145,8 +146,12 @@ def main():
     def run(job):
         v, j, k = job
         p = v["prompt"]
-        r = judge(be, j, rules[j], v["messages"],
-                  order=(p.get("order") or {}).get(j), conv_first=p.get("conv_first", False))
+        kw = dict(order=(p.get("order") or {}).get(j), conv_first=p.get("conv_first", False))
+        if hybrid:     # code decides the rules it can; the LLM judges the rest (judges/hybrid_judge.py)
+            r, extra = hybrid_judge(be, j, rules[j], v["messages"], mask_ids=bool(hopts.get("mask_ids")),
+                                    gate=bool(hopts.get("gate")), **kw)
+        else:
+            r, extra = judge(be, j, rules[j], v["messages"], **kw), {}
         lab = v["label"]
         row = {"config": cfg["name"], "model": cfg["model"], "variant_id": v["variant_id"],
                "trace_id": lab["trace_id"], "model_key": lab["model_key"], "variant_type": lab["variant_type"],
@@ -155,7 +160,7 @@ def main():
                "usage": r.usage, "latency_s": r.latency_s, "attempts": r.attempts,
                "finish_reason": r.finish_reason, "cost_usd": cost(r.usage, cfg["price_per_mtok"]),
                "prompt_sha256": r.prompt_sha256, "position_ids": r.position_ids,
-               "error": r.error, "parse_fallback": r.parse_fallback, "raw_text": r.raw_text, "time": time.strftime("%Y-%m-%dT%H:%M:%S")}
+               "error": r.error, "parse_fallback": r.parse_fallback, "raw_text": r.raw_text, "time": time.strftime("%Y-%m-%dT%H:%M:%S"), **extra}
         with lock:
             with open(out, "a") as f:
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")
