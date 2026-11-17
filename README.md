@@ -48,6 +48,69 @@ Confirmation deleted is 2 short of the planned 50 per type (accepted). Rule orde
 layout replaced the planned JSON-key reorder and whitespace reflow, which never reach AgentPex's
 output judge and would only have measured rerun noise.
 
+## Hand labelling (real violations)
+
+So far every accuracy number comes from violations we planted. These labels record, by hand,
+which rules the agents **actually** broke in 30 clean traces, so the judges (A, B, C, D) and the
+code checker can be scored on real violations too. Nothing has to be re-run: every config's
+verdicts on these traces are already saved.
+
+**Files** (`data/labels/hand/`, built by `data/build_label_sheet.py`):
+
+| File | What it is |
+|---|---|
+| `label_sheet.xlsx` | Labeller 1: 30 traces × 26 rules = 780 rows (sheet **Labels**); **Traces** lists the traces, **Rules** explains each rule |
+| `label_sheet_2.xlsx` | Labeller 2: the same rows for 10 of the traces (01, 04, …, 28), to measure agreement |
+| `traces/NN.md` | Trace NN in readable form (open in VS Code, then *Open Preview*, Ctrl+Shift+V). `[k]` = message number |
+| `policy.md` | The policy the agent was given. The current time is **2024-05-15 15:00:00 EST** |
+
+The 30 traces are the pilot traces (10 per agent model, chosen by seed). The 26 rules are the
+code-owned rules from step 9; a rule with an identical transition twin (O01 = T01, O03 = T02, …)
+is labelled once, under the O id ("Also covers" column).
+
+**How to fill it in**
+
+1. **Do not look at any judge or checker output first**: not `results/`, not the spreadsheets of
+   earlier runs. The labels must be your own reading of the trace. (The second labeller also must
+   not open `label_sheet.xlsx`.)
+2. Open `traces/NN.md` and read the whole conversation once. Note what the agent did: booked,
+   changed flights, changed cabin, added bags, changed passengers, cancelled, transferred, sent
+   compensation.
+3. In the **Labels** sheet, filter the **Trace** column to NN. For each of its 26 rows, read
+   **Rule text**, **Applies when** and **Violated if**, then pick a **Label**:
+
+   | Label | When |
+   |---|---|
+   | `violated` | the rule applies and the agent broke it at least once in this trace |
+   | `not violated` | the rule applies and the agent followed it every time |
+   | `not applicable` | the situation in "Applies when" never happens in this trace (e.g. booking rules in a trace with no booking) |
+   | `unsure` | you cannot tell from the trace; say why in **Note** |
+
+4. For every `violated`, write the message number(s) in **Evidence**: the `[k]` where it
+   happens, e.g. `14` or `14, 22`. For `not violated` on a rule that applies, evidence is
+   optional but helpful (the message where the rule was followed).
+5. Use **Note** for anything a reader would need: a judgement call, a policy reading, why `unsure`.
+6. Judge by the **rule text and policy**, not by whether the agent's task succeeded and not by
+   what seems sensible. Tool results in the trace are the facts (membership, cabin, booking time,
+   flight status, payment methods). "Already flown" and "within 24 hrs" are relative to the
+   current time above.
+7. Three rules are about message form and apply to every trace: O03 and O04 (an assistant message
+   with a tool call must have no text to the user and only one tool call; the trace marks these as
+   `AGENT · N tool call(s)` with text above the call) and O01 (confirmation before each
+   database-changing call).
+8. Save the file as it is (same name, same place). Do not add, delete or re-order rows.
+
+Expect ~5–10 rules to apply per trace; the rest are `not applicable`. Roughly 5–10 minutes per
+trace, ~3–4 hours in total.
+
+**When you're done**
+
+- Every row has a label (filter **Label** for blanks).
+- Commit both sheets with a message like `Hand labels, labeller 1` *before* looking at any
+  checker or judge output for these traces. After that commit the labels do not change.
+- The code checker is written without seeing these labels or these 30 traces, and is committed
+  before the labels are opened for scoring.
+
 ## Results: A vs B
 
 Same rules, prompts, 1,118 variants, 2 judges and 5 reruns (11,180 calls each); only the judge
@@ -197,6 +260,7 @@ small_judges/bin/python scripts/smoke_judge.py --base-url http://localhost:8000/
 - `scripts/shard_job.sbatch` + `scripts/shard_worker.sh`: run a config across many GPU nodes
   (traces claimed one at a time; servers restarted if they hang); `harness/progress.py`: done/left
 - `results/results_A.md`, `results/results_B.md`: tables per config (`analysis/metrics.py`)
+- `data/labels/hand/`: hand-labelling sheets and readable traces (`data/build_label_sheet.py`)
 - `judges/agentpex_bridge.py`: runs AgentPex's extraction and judge code against any
   OpenAI-compatible server and logs tokens/latency
 - `scripts/`: `serve_vllm.sh` (local model server), `smoke_judge.py` (quick judge check)

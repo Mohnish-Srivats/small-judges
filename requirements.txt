@@ -11,3 +11,6 @@ openai>=1.0.0
 python-dotenv>=1.0.0
 tqdm>=4.0.0
 langfuse>=2.0.0
+
+# hand-labelling sheet (data/build_label_sheet.py)
+openpyxl>=3.1
