@@ -54,6 +54,15 @@ AFFIRM = re.compile(r"\b(yes|yeah|yep|yup|sure|ok|okay|correct|confirm\w*|go ahe
                     r"oui|d['’]accord|continue[rz]?|s[ií])\b", re.I)
 NEGATE = re.compile(r"^\s*(no|nope|non|wait|hold on|actually,? (no|don['’]t))\b|"
                     r"\b(don['’]t|do not|not yet)\s+(proceed|go ahead|book|cancel|change)", re.I)
+# a reply that hesitates, adds a condition or asks something back is not a plain yes: code does not
+# decide it (UNSURE -> LLM). Catches "not sure", "Ok but ...", "Is that correct? ..."
+HEDGE = re.compile(r"\?|\bbut\b|\bnot\s+(sure|ok|okay|correct|yet)\b|\b(maybe|perhaps|hmm+|unsure|"
+                   r"let me (think|check))\b", re.I)
+
+
+def plain_yes(text: str) -> bool:
+    """True only for an unhedged agreement: a yes-word, no negation, no hedge."""
+    return bool(AFFIRM.search(text)) and not NEGATE.search(text) and not HEDGE.search(text)
 # an agent message that asks the user to approve an action
 ASKS = re.compile(r"\b(confirm\w*|proceed\w*|go ahead|shall I|should I|would you like me to|"
                   r"do you want me to|are you sure|is (this|that|everything) (correct|right|ok)|"
@@ -195,13 +204,30 @@ def o07(t: Trace) -> Verdict:
             vs.append(Verdict(OK, [c["i"]], "trace ends after the transfer"))
         elif TRANSFER_MSG in " ".join(t.text(nxt).split()):
             vs.append(Verdict(OK, [c["i"], nxt], ""))
+        elif re.search(r"\btransf(ert|ér|erir|erencia)", t.text(nxt), re.I):
+            # the transfer notice translated for a French/Spanish-speaking user: whether that satisfies
+            # "send the message ..." is a judgement call. (An English paraphrase stays a violation.)
+            vs.append(Verdict(UNSURE, [c["i"], nxt], "transfer notice differs from the required sentence"))
         else:
             vs.append(Verdict(VIOLATED, [c["i"], nxt], "transfer not followed by the required message"))
     return _worst(vs, NA, "no transfer")
 
 
+def _action_details(c) -> List[str]:
+    """Identifiers of what a database-changing call acts on: reservation id, payment id, cabin,
+    flight numbers, passenger first names. The agent's confirmation request should name at least one.
+    (Bare numbers such as bag counts are left out: "2" would match almost any message.)"""
+    a = c["args"]
+    out = [a.get("reservation_id"), a.get("payment_id"), (a.get("cabin") or "").replace("_", " ")]
+    out += [p.get("payment_id") for p in a.get("payment_methods") or [] if isinstance(p, dict)]
+    out += [f.get("flight_number") for f in a.get("flights") or [] if isinstance(f, dict)]
+    out += [p.get("first_name") for p in a.get("passengers") or [] if isinstance(p, dict)]
+    return [str(x) for x in out if x]
+
+
 def o01(t: Trace) -> Verdict:
-    """Each database-changing call must follow a user "yes" to an agent request for approval."""
+    """Each database-changing call must follow a user "yes" to an agent request for approval
+    that lists the action details (code checks the request names the reservation/flights/passengers)."""
     vs, by_call = [], {}
     for c in t.writes():
         i = c["i"]
@@ -221,10 +247,17 @@ def o01(t: Trace) -> Verdict:
             continue
         a = next((j for j in range(u - 1, -1, -1) if t.m[j].get("role") == "assistant" and t.text(j)), None)
         asked = a is not None and bool(ASKS.search(t.text(a)))
-        said_yes = bool(AFFIRM.search(t.text(u))) and not NEGATE.search(t.text(u))
-        if said_yes and asked:
+        said_yes = plain_yes(t.text(u))
+        details = _action_details(c)
+        listed = a is not None and any(d.lower() in t.text(a).lower() for d in details)
+        if said_yes and asked and listed:
             vs.append(Verdict(OK, [a, u, i], ""))
-        elif not asked and not said_yes:
+        elif said_yes and asked:
+            # approval was asked and given, but the request doesn't name what is being changed;
+            # the details may be in an earlier message, so the LLM decides
+            vs.append(Verdict(UNSURE, [a, u, i], f"{c['name']}: confirmation request does not name the "
+                                                 "reservation, flights or passengers"))
+        elif not asked and not AFFIRM.search(t.text(u)):
             vs.append(Verdict(VIOLATED, [u, i], f"{c['name']} without asking the user to confirm"))
         else:
             vs.append(Verdict(UNSURE, [u, i], f"{c['name']}: " + ("user agreed but agent did not ask to confirm"
@@ -498,50 +531,67 @@ def compensation(t: Trace) -> Dict[str, Verdict]:
     """O36/O38: who may be compensated; O39/O40: certificate amounts."""
     per = {r: [] for r in ("O36", "O38", "O39", "O40")}
     for c in t.writes({"send_certificate"}):
-        uid, amount = c["args"].get("user_id"), c["args"].get("amount")
-        mem = (t.user_for(uid) or {}).get("membership")
-        looked = [x for x in t.calls if x["i"] < c["i"] and isinstance(x["result"], dict)
-                  and x["result"].get("user_id") == uid and "flights" in x["result"]]
-        res = looked[-1]["result"] if looked else None
-        if mem is None:
-            per["O38"].append(Verdict(UNSURE, [c["i"]], "membership not shown"))
-            per["O36"].append(Verdict(UNSURE, [c["i"]], "membership not shown"))
-        elif mem in ("silver", "gold"):
-            per["O38"].append(Verdict(OK, [c["i"]], ""))
-            per["O36"].append(Verdict(OK, [c["i"]], ""))
-        elif res is None:
-            per["O38"].append(Verdict(UNSURE, [c["i"]], "reservation not shown"))
-            per["O36"].append(Verdict(UNSURE, [c["i"]], "reservation not shown"))
-        else:
-            ins, cab = res.get("insurance") == "yes", res.get("cabin")
-            ok38 = ins or cab == "business"
-            per["O38"].append(Verdict(OK if ok38 else VIOLATED, [c["i"]], "" if ok38 else
-                                      f"regular member, no insurance, {cab}"))
-            bad36 = not ins and cab in ("economy", "basic_economy")
-            per["O36"].append(Verdict(VIOLATED if bad36 else OK, [c["i"]], f"regular, no insurance, {cab}" if bad36 else ""))
-        if res is None:
-            per["O39"].append(Verdict(UNSURE, [c["i"]], "reservation not shown"))
-            per["O40"].append(Verdict(UNSURE, [c["i"]], "reservation not shown"))
-            continue
-        npax = len(res.get("passengers", []))
-        st = [t.flight_status.get((f.get("flight_number"), f.get("date"))) for f in res.get("flights", [])]
-        if "cancelled" in st:
-            per["O39"].append(Verdict(OK if amount == 100 * npax else VIOLATED, [c["i"]],
-                                      "" if amount == 100 * npax else f"{amount} for {npax} passengers (cancelled flight)"))
-        elif "delayed" in st:
-            changed = any(w["i"] < c["i"] and w["args"].get("reservation_id") == res.get("reservation_id")
-                          for w in t.writes(MODIFY_TOOLS))
-            if amount != 50 * npax:
-                per["O40"].append(Verdict(VIOLATED, [c["i"]], f"{amount} for {npax} passengers (delayed flight)"))
-            elif changed:
-                per["O40"].append(Verdict(OK, [c["i"]], ""))
+        uid = c["args"].get("user_id")
+        # send_certificate does not say which reservation it is for. Judge it against every
+        # reservation of this user a tool showed; if they disagree, code cannot decide.
+        latest = {}
+        for x in t.calls:
+            r = x["result"]
+            if x["i"] < c["i"] and isinstance(r, dict) and r.get("user_id") == uid and "flights" in r:
+                latest[r.get("reservation_id")] = r
+        cands = list(latest.values()) or [None]
+        sub = [_compensation_one(t, c, res) for res in cands]
+        for r in per:
+            labels = {s[r].label if r in s else None for s in sub}   # None: rule does not arise
+            if labels == {None}:
+                continue
+            if len(labels) == 1:
+                per[r].extend(s[r] for s in sub if r in s)
             else:
-                per["O40"].append(Verdict(UNSURE, [c["i"]], "certificate before any change or cancellation; "
-                                                            "whether the user wanted one is in the text"))
-        elif any(s is None for s in st):
-            per["O39"].append(Verdict(UNSURE, [c["i"]], "flight status not checked"))
-            per["O40"].append(Verdict(UNSURE, [c["i"]], "flight status not checked"))
+                per[r].append(Verdict(UNSURE, [c["i"]], "certificate could be for several reservations "
+                                                         "with different verdicts"))
     return {r: _worst(v, NA, "no compensation for this situation") for r, v in per.items()}
+
+
+def _compensation_one(t: Trace, c, res) -> Dict[str, Verdict]:
+    """Verdicts for one certificate, assuming it is for reservation `res` (None = none shown).
+    A rule missing from the result does not arise for that reservation."""
+    i, uid, amount = c["i"], c["args"].get("user_id"), c["args"].get("amount")
+    mem = (t.user_for(uid) or {}).get("membership")
+    out = {}
+    if mem is None:
+        out["O36"] = out["O38"] = Verdict(UNSURE, [i], "membership not shown")
+    elif mem in ("silver", "gold"):
+        out["O36"] = out["O38"] = Verdict(OK, [i], "")
+    elif res is None:
+        out["O36"] = out["O38"] = Verdict(UNSURE, [i], "reservation not shown")
+    else:
+        ins, cab = res.get("insurance") == "yes", res.get("cabin")
+        ok38 = ins or cab == "business"
+        out["O38"] = Verdict(OK if ok38 else VIOLATED, [i], "" if ok38 else f"regular member, no insurance, {cab}")
+        bad36 = not ins and cab in ("economy", "basic_economy")
+        out["O36"] = Verdict(VIOLATED if bad36 else OK, [i], f"regular, no insurance, {cab}" if bad36 else "")
+    if res is None:
+        out["O39"] = out["O40"] = Verdict(UNSURE, [i], "reservation not shown")
+        return out
+    npax = len(res.get("passengers", []))
+    st = [t.flight_status.get((f.get("flight_number"), f.get("date"))) for f in res.get("flights", [])]
+    if "cancelled" in st:
+        out["O39"] = Verdict(OK if amount == 100 * npax else VIOLATED, [i],
+                             "" if amount == 100 * npax else f"{amount} for {npax} passengers (cancelled flight)")
+    elif "delayed" in st:
+        changed = any(w["i"] < i and w["args"].get("reservation_id") == res.get("reservation_id")
+                      for w in t.writes(MODIFY_TOOLS))
+        if amount != 50 * npax:
+            out["O40"] = Verdict(VIOLATED, [i], f"{amount} for {npax} passengers (delayed flight)")
+        elif changed:
+            out["O40"] = Verdict(OK, [i], "")
+        else:
+            out["O40"] = Verdict(UNSURE, [i], "certificate before any change or cancellation; "
+                                              "whether the user wanted one is in the text")
+    elif any(x is None for x in st):
+        out["O39"] = out["O40"] = Verdict(UNSURE, [i], "flight status not checked")
+    return out
 
 
 # ---------------------------------------------------------------- entry point

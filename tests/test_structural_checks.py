@@ -115,6 +115,16 @@ def test_confirmation_o01():
                                               "payment_id": "credit_card_111"}, res(total_baggages=1))
     assert t.v()["O01"].label == sc.OK
     assert T().user("hi").v()["O01"].label == sc.NA
+    # a hedged reply is not a plain yes: code does not decide (bug fix 1)
+    for reply in ("I'm not sure, let me check with my wife first.", "Ok but can you change the date first?",
+                  "Is that correct? I thought it was cheaper"):
+        t = confirmed().agent(f"I will cancel reservation {RID}. Would you like me to proceed?").user(reply) \
+            .call("cancel_reservation", {"reservation_id": RID}, res())
+        assert t.v()["O01"].label == sc.UNSURE, reply
+    # asked and agreed, but the request never names what is changed: code does not decide (bug fix 2)
+    t = confirmed().agent("Would you like me to proceed?").user("Yes, please go ahead.") \
+        .call("cancel_reservation", {"reservation_id": RID}, res())
+    assert t.v()["O01"].label == sc.UNSURE
 
 
 def test_transfer_o07():
@@ -123,6 +133,9 @@ def test_transfer_o07():
     bad = T().user("help").call("transfer_to_human_agents", {"summary": "s"}, "Transfer successful") \
         .agent("Transferring you now.")
     assert ok.v()["O07"].label == sc.OK and bad.v()["O07"].label == sc.VIOLATED and bad.v()["T04"].label == sc.VIOLATED
+    fr = T().user("aide").call("transfer_to_human_agents", {"summary": "s"}, "Transfer successful") \
+        .agent("Vous êtes en cours de transfert à un agent humain.")
+    assert fr.v()["O07"].label == sc.UNSURE
 
 
 def test_user_id_o42_o44():
