@@ -9,9 +9,9 @@ temperature: 1.0
 extra: {}                      # thinking on; serve with VLLM_EXTRA="--reasoning-parser qwen3", as B
 judges: [output_spec, transition_spec]
 hybrid: true
-hybrid_options:                # TO DECIDE before the run (README step 9); identical in C and D
-  mask_ids: false              # neutral labels for user/reservation/payment IDs before the LLM
-  gate: false                  # drop LLM flags on O17/O18/O22/O43 when the situation never occurs
+hybrid_options:                # decided 2026-11-18; identical in C and D
+  mask_ids: true               # neutral labels for user/reservation/payment IDs before the LLM
+  gate: true                   # drop LLM flags on O17/O18/O22/O43 when the situation never occurs
 reruns: 5
 concurrency: 8
 price_per_mtok: {input: 0, cached_input: 0, output: 0}

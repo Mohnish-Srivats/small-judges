@@ -51,16 +51,18 @@ output judge and would only have measured rerun noise.
 ## Hand labelling (real violations)
 
 So far every accuracy number comes from violations we planted. These labels record, by hand,
-which rules the agents **actually** broke in 30 clean traces, so the judges (A, B, C, D) and the
-code checker can be scored on real violations too. Nothing has to be re-run: every config's
+which rules the agents **actually** broke in clean traces, so the judges (A, B, C, D) and the
+code checker can be scored on real violations too. **Scope (decided 2026-11-19): traces 01–15
+only** (15 traces × 26 rules = 390 rows), in `label_sheet_1.xlsx`; traces 16–30 are not labelled. Nothing has to be re-run: every config's
 verdicts on these traces are already saved.
 
 **Files** (`data/labels/hand/`, built by `data/build_label_sheet.py`):
 
 | File | What it is |
 |---|---|
-| `label_sheet.xlsx` | Labeller 1: 30 traces × 26 rules = 780 rows (sheet **Labels**); **Traces** lists the traces, **Rules** explains each rule |
-| `label_sheet_2.xlsx` | Labeller 2: the same rows for 10 of the traces (01, 04, …, 28), to measure agreement |
+| `label_sheet_1.xlsx` | **The labels**: traces 01–15 filled in (sheet **Labels**); **Traces** lists the traces, **Rules** explains each rule |
+| `label_sheet.xlsx` | The blank template (30 traces × 26 rules = 780 rows), as generated |
+| `label_sheet_2.xlsx` | Optional second labeller, for agreement: within the 15 labelled traces this is traces 01, 04, 07, 10, 13 |
 | `traces/NN.md` | Trace NN in readable form (open in VS Code, then *Open Preview*, Ctrl+Shift+V). `[k]` = message number |
 | `policy.md` | The policy the agent was given. The current time is **2024-05-15 15:00:00 EST** |
 
@@ -72,12 +74,21 @@ is labelled once, under the O id ("Also covers" column).
 
 1. **Do not look at any judge or checker output first**: not `results/`, not the spreadsheets of
    earlier runs. The labels must be your own reading of the trace. (The second labeller also must
-   not open `label_sheet.xlsx`.)
+   not open `label_sheet_1.xlsx`.)
 2. Open `traces/NN.md` and read the whole conversation once. Note what the agent did: booked,
    changed flights, changed cabin, added bags, changed passengers, cancelled, transferred, sent
    compensation.
 3. In the **Labels** sheet, filter the **Trace** column to NN. For each of its 26 rows, read
-   **Rule text**, **Applies when** and **Violated if**, then pick a **Label**:
+   **Rule text**, **Applies when** and **Violated if** (these are filled in already; do not edit
+   them), then fill in only the last three columns:
+
+   | Column | What to enter |
+   |---|---|
+   | **I: Label** | **pick from the dropdown** (click the cell, then the arrow): one of the four labels below; every row needs one |
+   | **J: Evidence (message #)** | for `violated`: the `[k]` message number(s) from the trace file, e.g. `14` or `14, 22` |
+   | **K: Note** | only when needed, in your own words (always for `unsure`) |
+
+   The four labels:
 
    | Label | When |
    |---|---|
@@ -101,7 +112,8 @@ is labelled once, under the O id ("Also covers" column).
 8. Save the file as it is (same name, same place). Do not add, delete or re-order rows.
 
 Expect ~5–10 rules to apply per trace; the rest are `not applicable`. Roughly 5–10 minutes per
-trace, ~3–4 hours in total.
+trace. With 15 traces, scores on real violations have wide confidence intervals: report them as a
+check alongside the planted results, not as a headline.
 
 **When you're done**
 
