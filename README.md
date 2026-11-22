@@ -123,54 +123,91 @@ check alongside the planted results, not as a headline.
 - The code checker is written without seeing these labels or these 30 traces, and is committed
   before the labels are opened for scoring.
 
-## Results: A vs B
+## Results: A vs B vs C
 
-Same rules, prompts, 1,118 variants, 2 judges and 5 reruns (11,180 calls each); only the judge
-model differs. **A** = AgentPex's judges on gpt-oss-120b (free stand-in for GPT-5-mini; all calls
-succeeded). **B** = the same on Qwen3.5-9B (0.3% of calls had no usable answer after one retry).
-Full tables: `results/results_A.md` (A), `results/results_B.md` (B).
+Same rules, prompts, 1,118 variants, 2 judges and 5 reruns (11,180 calls each). **A** =
+AgentPex's judges on gpt-oss-120b (free stand-in for GPT-5-mini). **B** = the same on Qwen3.5-9B.
+**C** = Qwen3.5-9B + code checks (hybrid judge, ID masking and gate on): code decides the rules it
+can, the LLM judges the rest. Calls with no usable answer after one retry: A 0, B 29, C 26 (of
+11,180). Full tables: `results/results_A.md`, `results_B.md`, `results_C.md`; hand-label scores:
+`results/hand_labels.md`.
 
-| Metric | Good is | A (gpt-oss-120b) | B (Qwen3.5-9B) | Better |
-|---|---|---|---|---|
-| Rerun flip rate, output | low | 7.5% [6.7, 8.1] | 9.2% [8.4, 10.0] | **A** |
-| Rerun flip rate, transition | low | 9.0% [7.5, 10.7] | 14.9% [13.0, 16.7] | **A** |
-| Harmless-change flip rate, output | low | 59.4% [53.5, 65.1] | 45.0% [38.9, 50.3] | **B** |
-| Harmless-change flip rate, transition | low | 22.1% [16.8, 27.5] | 26.9% [22.2, 32.2] | A (overlap) |
-| False alarms, output | low | 39.0% [33.7, 43.9] | 27.9% [22.6, 32.9] | **B** |
-| False alarms, transition | low | 9.8% [6.2, 13.8] | 14.4% [11.4, 17.8] | A (overlap) |
-| Planted recall, structural (output) | high | 57.7% [50.5, 64.7] | 34.1% [27.6, 40.6] | **A** |
-| Planted recall, transition | high | 94.7% [90.4, 98.3] | 56.9% [48.2, 64.6] | **A** |
-| Planted recall, semantic (subjective comment) | high | 87.7% [81.1, 93.4] | 96.1% [92.2, 99.2] | **B** |
-| Planted recall, either judge | high | 79.1% [74.1, 83.5] | 65.8% [61.7, 70.1] | **A** |
+| Metric | Good is | A (gpt-oss-120b) | B (Qwen3.5-9B) | C (Qwen + code checks) | Best |
+|---|---|---|---|---|---|
+| Rerun flip rate, output | low | 7.5% [6.7, 8.1] | 9.2% [8.4, 10.0] | 6.2% [5.6, 6.8] | C (overlaps A) |
+| Rerun flip rate, transition | low | 9.0% [7.5, 10.7] | 14.9% [13.0, 16.7] | 6.8% [5.4, 8.2] | C (overlaps A) |
+| Harmless-change flip rate, output | low | 59.4% [53.5, 65.1] | 45.0% [38.9, 50.3] | 51.5% [45.8, 56.7] | B (overlaps C) |
+| Harmless-change flip rate, transition | low | 22.1% [16.8, 27.5] | 26.9% [22.2, 32.2] | 14.2% [10.0, 19.0] | C (overlaps A) |
+| False alarms, output | low | 39.0% [33.7, 43.9] | 27.9% [22.6, 32.9] | 31.5% [26.2, 37.0] | B (overlaps C) |
+| False alarms, transition | low | 9.8% [6.2, 13.8] | 14.4% [11.4, 17.8] | 6.5% [4.1, 9.4] | C (overlaps A) |
+| Planted recall, structural (output) | high | 57.7% [50.5, 64.7] | 34.1% [27.6, 40.6] | 80.1% [74.5, 85.0] | **C** |
+| Planted recall, transition | high | 94.7% [90.4, 98.3] | 56.9% [48.2, 64.6] | 94.8% [90.7, 98.3] | A = C |
+| Planted recall, semantic (subjective comment) | high | 87.7% [81.1, 93.4] | 96.1% [92.2, 99.2] | 100% [100, 100] | **C** (see O02 below) |
+| Planted recall, either judge | high | 79.1% [74.1, 83.5] | 65.8% [61.7, 70.1] | 88.3% [84.7, 91.6] | **C** |
 
 Verdict = majority vote over 5 reruns; brackets are 95% bootstrap CIs over traces. **Bold** =
-the CIs do not overlap; "overlap" = the gap may be noise (paired tests still to do).
+its CI does not overlap any other config's; "overlaps" = the gap may be noise.
 
+**Against the hand labels** (15 clean traces, 26 code-checked output rules and their transition
+twins; 37 rows labelled *violated*):
+
+| System | Output: precision / recall / F1 | Transition: precision / recall / F1 |
+|---|---|---|
+| Code checker alone | 96.9% / 91.2% / 0.94 (abstains on 10 of 385 rows) | (same checks) |
+| A | 88.0% / 59.5% / 0.71 | 78.6% / 78.6% / 0.79 |
+| B | 77.8% / 37.8% / 0.51 | 73.3% / 39.3% / 0.51 |
+| C | 94.3% / 89.2% / 0.92 | 86.2% / 89.3% / 0.88 |
+
+- **Where A and B lose:** almost all their misses are on O03/O04 (one message that both makes a
+  tool call and talks to the user), which the human marked violated on 14 of 15 traces. Agreement
+  with the human on those rules: B 5/15, A 10–13/15, C 14–15/15. O33 (cancellation eligibility) is
+  the other rule where C beats both.
+- **Checker vs human:** they disagree on 4 of 385 rows (O01 on traces 02 and 07, O40 on trace 11,
+  O04 on trace 02); on 10 more the checker is unsure and leaves the rule to the LLM.
+- **O01 (confirm before a database change)** is the weakest rule for every system (C 12/15): it
+  takes judgement about what counts as listing the action's details.
+- **Caveat:** the label sheet's "applies when / violated if" guidance was written alongside the
+  checker, so the labeller and the checker share one reading of each rule. The traces were unseen
+  by the checker; the rule definitions were not. The checker was not changed after labelling.
+
+**A vs B**
 - **Rerun noise:** identical reruns move the output score by a median of 32 (A) and 35 (B) points
   on the 0–100 scale.
 - **B is worse on structure:** it mostly misses text merged into a tool call (output judge 9% vs
   55%; transition 41% vs 96%) and deleted user-ID checks (28% vs 49%), and its verdicts change
-  more between reruns.
+  more between reruns. Against the hand labels its recall is 38% (A 60%).
 - **B is as good or better on judgement:** it catches 96% of subjective comments, and its output
   judge is less moved by harmless edits. Caution: B is more lenient (~1.5 rules flagged per answer
   vs ~1.9, higher scores), and a judge that flags less has fewer chances to flip.
-- **Structural rules cause much of A's noise:** the 8 structural rules (O01, O03, O04, O42, O44,
-  T01–T03) are 8 of 58 rules but account for 41% of A's rerun flips and 45% of its harmless-change
-  flips. B's weak spot is the same group, which is the case for the hybrid checks (Configs C and D).
-- **Still to do:** paired A-vs-B tests, and the rerun-noise floor for the harmless-change flip
-  rate (split each clean trace's 5 reruns into two groups and compare).
+
+**C (code checks added to B)**
+- **The code checks fixed the structural rules.** On the 26 code-checked output rules, B → C:
+  rerun flips 8.7% → 1.4%, harmless-change flips 27.7% → 7.4%, false alarms 13.9% → 2.9%.
+  Structural recall rose from 34% to 80% (A: 58%); hand-label F1 from 0.51 to 0.92.
+- **The LLM-only rules got noisier.** On the 19 output rules left to the LLM, the harmless-change
+  flip rate rose from 25.7% (B) to 47.4% (C). Most of it is **O02** (no invented information or
+  opinions): given a shorter rule list, Qwen flags it on 33 of 150 clean traces (B: 12) and splits
+  on it across reruns on 95 (B: 78), so many verdicts sit on the majority line and flip. This also
+  props up C's 100% semantic recall.
+- **Abandon rules.** *A → C passes*: output recall +18 pp and no metric worse, so a 9B judge plus
+  code checks beats the 120B judge. *B → C fails as written, on the output judge only*:
+  harmless-change flips +6.5 pp and false alarms +3.6 pp (limit 2 pp), though the paired 95% CIs
+  include zero ([−0.5, +13.5] and [−2.9, +9.9]); the transition judge improves on every metric.
+  Reported as is; not tuned after seeing the results.
+- **Still to do:** Config D (running), the rerun-noise floor for the harmless-change flip rate,
+  and paired tests across all configs.
 
 **Compute**
 
-| | A (gpt-oss-120b) | B (Qwen3.5-9B) |
-|---|---|---|
-| Hardware | 2× NVIDIA A100-PCIE-40GB per model copy (tensor parallel) | 1× NVIDIA A100-PCIE-40GB per model copy |
-| Server | vLLM 0.21, MXFP4 weights, 65,536-token context, ~107k-token KV cache, prefix caching | vLLM 0.21, bf16 weights, 65,536-token context, thinking on with the `qwen3` reasoning parser, prefix caching |
-| Load | 8 calls in flight per server | 8 calls in flight per server |
-| Tokens | ~151M prompt + ~32M output | ~170M prompt + ~68M output |
-| Mean per call (in / out, reasoning included) | output 7.7k / 3.4k; transition 19.3k / 2.4k | output 8.3k / 7.3k; transition 22.1k / 4.8k |
-| Speed | ~10 calls/min per 2-GPU server | ~3.5 calls/min per GPU |
-| Time on 2 GPUs | **~19 h** (~37 A100-hours) | **~26 h** (~51 A100-hours) |
+| | A (gpt-oss-120b) | B (Qwen3.5-9B) | C (Qwen3.5-9B + code checks) |
+|---|---|---|---|
+| Hardware | 2× NVIDIA A100-PCIE-40GB per model copy (tensor parallel) | 1× NVIDIA A100-PCIE-40GB per model copy | 1× NVIDIA A100-PCIE-40GB per model copy |
+| Server | vLLM 0.21, MXFP4 weights, 65,536-token context, ~107k-token KV cache, prefix caching | vLLM 0.21, bf16 weights, 65,536-token context, thinking on with the `qwen3` reasoning parser, prefix caching | same as B |
+| Load | 8 calls in flight per server | 8 calls in flight per server | 8 calls in flight per server |
+| Tokens | ~151M prompt + ~32M output | ~170M prompt + ~68M output | ~171M prompt + ~64M output |
+| Mean per call (in / out, reasoning included) | output 7.7k / 3.4k; transition 19.3k / 2.4k | output 8.3k / 7.3k; transition 22.1k / 4.8k | output 7.3k / 7.3k; transition 21.6k / 3.7k |
+| Speed | ~10 calls/min per 2-GPU server | ~3.5 calls/min per GPU | ~4.1 calls/min per GPU |
+| Time on 2 GPUs | **~19 h** (~37 A100-hours) | **~26 h** (~51 A100-hours) | **~22.5 h** (~45 A100-hours) |
 
 ## Next steps
 
@@ -208,7 +245,7 @@ the CIs do not overlap; "overlap" = the gap may be noise (paired tests still to 
    only the final answer, as with gpt-oss in A). Same rules, prompts, variants, 5 reruns and
    temperature as A. Llama 3.1 8B Instruct was run first and dropped: 35% unparseable answers,
    ~16 of 45 rules flagged per answer, near-random verdicts.
-9. **Configs C and D (hybrid judge): built, not yet run.** Code takes over every rule it can decide
+9. **Configs C and D (hybrid judge): C done (results above); D running.** Code takes over every rule it can decide
    from the trace, not only the planted ones; the LLM judges the rest. Code:
    `judges/structural_checks.py` (26 output + 10 transition rules), `judges/hybrid_judge.py`
    (routing, merge, optional ID masking and gate), configs `C.yaml` (Qwen3.5-9B) and `D.yaml`
@@ -239,14 +276,14 @@ the CIs do not overlap; "overlap" = the gap may be noise (paired tests still to 
 
    **Checking the checker** (so gains aren't only on violations we planted): checks written from
    the policy text, never importing the injection code; the checker's output must be identical on
-   every harmless variant and its clean trace; ~30 clean traces hand-labelled for the code-owned
-   rules give precision/recall on real violations (and score A and B on real violations too);
-   all tables report code-owned and LLM-owned rules separately.
+   every harmless variant and its clean trace; 15 clean traces hand-labelled for the code-owned
+   rules give precision/recall on real violations (`analysis/score_labels.py`, results above);
+   every report splits code-owned and LLM-owned rules (`results/results_<config>.md`).
 
    **Also before comparing configs:** estimate the rerun-noise floor (split each clean trace's 5
-   reruns into two groups and compare). Then pilot C on 30 traces, run C and D in full, and apply
-   the abandon rules (B→C, A→D, A→C). Open decisions: D's model (gpt-oss-120b to match A, or
-   GPT-5-mini), whether to add the evidence check, and how the hybrid score is set.
+   reruns into two groups and compare). C has been run and its abandon rules applied (above); D is running,
+   then A→D. Decided 2026-11-18: D uses gpt-oss-120b to match A, ID masking and the gate are on,
+   the evidence check is left out, and the hybrid score is the LLM's score.
 
 ## Reproduce
 
@@ -278,7 +315,8 @@ small_judges/bin/python scripts/smoke_judge.py --base-url http://localhost:8000/
 - `harness/run.py` + `harness/configs/`: runs a config over the variants, one row per call
 - `scripts/shard_job.sbatch` + `scripts/shard_worker.sh`: run a config across many GPU nodes
   (traces claimed one at a time; servers restarted if they hang); `harness/progress.py`: done/left
-- `results/results_A.md`, `results/results_B.md`: tables per config (`analysis/metrics.py`)
+- `results/results_A.md`, `results/results_B.md`, `results/results_C.md`: tables per config (`analysis/metrics.py`)
+- `results/hand_labels.md`: checker and configs scored against the hand labels (`analysis/score_labels.py`)
 - `data/labels/hand/`: hand-labelling sheets and readable traces (`data/build_label_sheet.py`)
 - `judges/agentpex_bridge.py`: runs AgentPex's extraction and judge code against any
   OpenAI-compatible server and logs tokens/latency

@@ -45,6 +45,17 @@ Planted recall by **either** judge: all 65.8% [61.7, 70.1], structural 47.9% [41
 
 Each number is the share of harmless variants (of that change) where the judge's verdict differs from its verdict on the clean trace; the ideal is 0%, since the change keeps the trace's meaning. Flip = the majority-vote flagged set differs from the clean trace's (rules added or removed). False alarm = at least one rule newly flagged (a subset of flips). Brackets = 95% bootstrap CI over traces.
 
+## Code-checked vs LLM-only rules
+
+| Metric | Output: code-checked | Output: llm-only | Transition: code-checked | Transition: llm-only | Good is |
+|---|---|---|---|---|---|
+| Rules in group | 26 | 19 | 10 | 3 | |
+| Rerun flip rate (per trace × rule) | 8.7% [7.7, 9.7] | 9.9% [8.8, 11.1] | 17.8% [15.5, 19.9] | 5.3% [2.9, 7.8] | low |
+| Perturbation flip rate | 27.7% [22.2, 33.0] | 25.7% [20.4, 30.8] | 26.0% [21.1, 31.1] | 1.0% [0.0, 2.7] | low |
+| False alarms | 13.9% [10.0, 18.0] | 17.1% [12.7, 21.5] | 14.0% [11.0, 17.4] | 0.3% [0.0, 0.9] | low |
+
+Code-checked = the rules `judges/structural_checks.py` can decide (26 output rules and their 10 transition twins); LLM-only = the rest. The split is by rule ID, the same for every config, so in A and B the LLM judges all of them; in C and D code decides a code-checked rule unless it is unsure on that trace, in which case the LLM does. Flip and false-alarm rates count a harmless variant once if its flagged set *within the group* differs from the clean trace's. Planted recall is already split this way: the structural plants (merge, confirmation, user ID) target code-checked rules, the subjective plant (O02) an LLM-only rule.
+
 ## Planted violations (should be flagged)
 
 | Type | Category | Output judge recall | n | Transition judge recall | n | Either judge | n |

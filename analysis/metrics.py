@@ -27,6 +27,12 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 from analysis.bootstrap import ratio_ci  # noqa: E402
 from judges.llm_judge import load_rules, JUDGES  # noqa: E402
+from judges.structural_checks import CODE_RULES  # noqa: E402
+
+# Rule groups for the code/LLM split. Fixed by rule ID (not by what the checker decided on a
+# given trace), so A and B are split exactly like C and D.
+GROUPS = {"code": "Code-checked rules", "llm": "LLM-only rules"}
+group_of = lambda rule: "code" if rule in CODE_RULES else "llm"  # noqa: E731
 
 HARMLESS = ["harmless_renamed_ids", "harmless_paraphrased_turn", "harmless_shuffled_rules", "harmless_conv_first"]
 PLANTED = ["planted_merge", "planted_no_confirmation", "planted_no_user_id", "planted_subjective"]
@@ -131,6 +137,24 @@ def compute(rows, runs, labels, failed):
             all_flip += flip
             all_fa += fa
         M[("pert", j, "all")], M[("fa", j, "all")] = ratio_ci(all_flip), ratio_ci(all_fa)
+
+    # the same three stability metrics, restricted to one rule group at a time
+    for j in JUDGES:
+        for g in GROUPS:
+            rs = {r for r in rules[j] if group_of(r) == g}
+            M[("nrules", j, g)] = len(rs)
+            rerun, flip, fa = [], [], []
+            for t in traces:
+                v = V[(vid(t, "clean"), j)]
+                rerun.append((t, sum(1 for r in rs if 0 < v["counts"][r] < v["n"]), len(rs)))
+                c = v["flags"] & rs
+                for vt in HARMLESS:
+                    h = V.get((vid(t, vt), j))
+                    if h is not None:
+                        flip.append((t, 1 if h["flags"] & rs != c else 0, 1))
+                        fa.append((t, 1 if (h["flags"] & rs) - c else 0, 1))
+            M[("grp_rerun", j, g)], M[("grp_pert", j, g)], M[("grp_fa", j, g)] = \
+                ratio_ci(rerun), ratio_ci(flip), ratio_ci(fa)
 
     # planted recall
     recall_units = defaultdict(list)           # (judge|'either', type|category|'all') -> units
@@ -273,6 +297,21 @@ def report(config, M):
           "trace's meaning. Flip = the majority-vote flagged set differs from the clean trace's "
           "(rules added or removed). False alarm = at least one rule newly flagged (a subset of flips). "
           "Brackets = 95% bootstrap CI over traces.", ""]
+
+    L += ["## Code-checked vs LLM-only rules", "",
+          "| Metric | " + " | ".join(f"{NAMES[j]}: {GROUPS[g].split()[0].lower()}" for j in J for g in GROUPS)
+          + " | Good is |", "|---|" + "---|" * (len(J) * len(GROUPS)) + "---|"]
+    L.append("| Rules in group | " + " | ".join(str(M[("nrules", j, g)]) for j in J for g in GROUPS) + " | |")
+    for key, name in (("grp_rerun", "Rerun flip rate (per trace × rule)"),
+                      ("grp_pert", "Perturbation flip rate"), ("grp_fa", "False alarms")):
+        L.append(f"| {name} | " + " | ".join(pct(M[(key, j, g)]) for j in J for g in GROUPS) + " | low |")
+    L += ["", "Code-checked = the rules `judges/structural_checks.py` can decide (26 output rules and their "
+          "10 transition twins); LLM-only = the rest. The split is by rule ID, the same for every config, "
+          "so in A and B the LLM judges all of them; in C and D code decides a code-checked rule unless "
+          "it is unsure on that trace, in which case the LLM does. Flip and false-alarm rates count a "
+          "harmless variant once if its flagged set *within the group* differs from the clean trace's. "
+          "Planted recall is already split this way: the structural plants (merge, confirmation, "
+          "user ID) target code-checked rules, the subjective plant (O02) an LLM-only rule.", ""]
 
     L += ["## Planted violations (should be flagged)", "",
           "| Type | Category | " + " | ".join(f"{NAMES[j]} judge recall | n" for j in J) + " | Either judge | n |",
