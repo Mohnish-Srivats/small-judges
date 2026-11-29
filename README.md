@@ -47,8 +47,7 @@ thorough evaluation is too expensive to run often.
 
 1. **Trust:** how stable and how accurate is an LLM-only judge like AgentPex's?
 2. **Cost:** can a small model on a single GPU replace it?
-3. **Our idea:** if code checks the mechanical rules and the small model judges only the rest,
-   do we get a judge that is both cheaper *and* more trustworthy?
+3. **Our idea:** is a small model plus code checks both cheaper *and* more trustworthy?
 
 **Hypothesis:** code checks combined with a small LLM judge make evaluations better.
 
@@ -125,8 +124,8 @@ every altered copy with the original conversation.
 | Planted recall | planted violations the judge catches | high, ~100% |
 | Agreement with humans | precision and recall against a person's labels of *real* violations | high |
 
-A difference counts as real only when its 95% confidence interval excludes zero (bootstrap over
-conversations, 1,000 resamples).
+A difference counts as real only when it is statistically significant. Confidence intervals and
+significance tests are in [`analysis/README.md`](analysis/README.md).
 
 ---
 
@@ -187,17 +186,17 @@ is for the judge that checks the order of its actions.
 
 | Metric | Good is | A: 120B | B: 9B | C: 9B + code (ours) |
 |---|---|---|---|---|
-| Rerun flip rate, rule-content | low | 7.5% [6.7, 8.1] | 9.2% [8.4, 10.0] | **6.2%** [5.6, 6.8] |
-| Rerun flip rate, order | low | 9.0% [7.5, 10.7] | 14.9% [13.0, 16.7] | **6.8%** [5.4, 8.2] |
-| Harmless-change flip rate, rule-content | low | 59.4% [53.5, 65.1] | **45.0%** [38.9, 50.3] | 51.5% [45.8, 56.7] |
-| Harmless-change flip rate, order | low | 22.1% [16.8, 27.5] | 26.9% [22.2, 32.2] | **14.2%** [10.0, 19.0] |
-| False alarms, rule-content | low | 39.0% [33.7, 43.9] | **27.9%** [22.6, 32.9] | 31.5% [26.2, 37.0] |
-| False alarms, order | low | 9.8% [6.2, 13.8] | 14.4% [11.4, 17.8] | **6.5%** [4.1, 9.4] |
-| Planted recall, structural | high | 57.7% [50.5, 64.7] | 34.1% [27.6, 40.6] | **80.1%** [74.5, 85.0] |
-| Planted recall, semantic | high | 87.7% [81.1, 93.4] | 96.1% [92.2, 99.2] | **100%** [100, 100] |
-| Planted recall, order | high | 94.7% [90.4, 98.3] | 56.9% [48.2, 64.6] | **94.8%** [90.7, 98.3] |
+| Rerun flip rate, rule-content | low | 7.5% | 9.2% | **6.2%** |
+| Rerun flip rate, order | low | 9.0% | 14.9% | **6.8%** |
+| Harmless-change flip rate, rule-content | low | 59.4% | **45.0%** | 51.5% |
+| Harmless-change flip rate, order | low | 22.1% | 26.9% | **14.2%** |
+| False alarms, rule-content | low | 39.0% | **27.9%** | 31.5% |
+| False alarms, order | low | 9.8% | 14.4% | **6.5%** |
+| Planted recall, structural | high | 57.7% | 34.1% | **80.1%** |
+| Planted recall, semantic | high | 87.7% | 96.1% | **100%** |
+| Planted recall, order | high | 94.7% | 56.9% | **94.8%** |
 
-Brackets are 95% confidence intervals; bold marks the best value.
+Bold marks the best value. Confidence intervals: [`analysis/README.md`](analysis/README.md).
 
 **Against human labels of real violations** (15 conversations, 37 real violations):
 
@@ -224,7 +223,7 @@ though it uses a model 13× smaller:
 | a violation is reported that is not there (content judge) | 39% | 32% | **−8 points** |
 | a violation is reported that is not there (order judge) | 10% | 7% | −3 points |
 
-**Bold** = a real difference (its 95% confidence interval excludes zero). C changes its verdict
+**Bold** = a statistically significant difference. C changes its verdict
 less often than A on every one of the four kinds of harmless edit.
 
 **Why it is more stable.** The mechanical rules are decided by code, and code gives the same
@@ -254,13 +253,13 @@ judgement**, catching 96% of planted opinions.
 - Catches **46 points more** planted structural violations (34% → 80%) and twice as many real
   ones (F1 0.51 → 0.92).
 - Rerun flips drop on both judges, and the order judge's harmless-change flips and false alarms
-  drop too. All of these differences are real (confidence intervals exclude zero).
+  drop too. All of these differences are statistically significant.
 - On the mechanical rules alone, the code takes harmless-change flips from 27.7% to 7.4% and
   rerun flips from 8.7% to 1.4%.
 
 **C vs A (our small hybrid vs the large LLM-only judge):** C is as good or better on every metric. The
 gains in planted recall (+18 points), rerun flips, harmless-change flips and false alarms on the
-rule-content judge are all real; on the order judge C matches A's recall and is steadier.
+rule-content judge are all statistically significant; on the order judge C matches A's recall and is steadier.
 
 **One side effect.** On the rules left to the LLM, C is *less* stable than B: harmless edits
 change those verdicts 47% of the time (B: 26%). Almost all of it comes from one rule, *do not
@@ -274,7 +273,7 @@ more often:
 
 Many verdicts then sit right at the majority line and flip. This also inflates C's 100% recall
 on planted opinions. It is why C's overall harmless-change flip rate on the rule-content judge
-is 6.5 points above B's, a difference within the noise (CI −0.5 to +13.5).
+is 6.5 points above B's, a difference small enough to be noise.
 
 ### Did the idea survive? (our pre-set abandon rules)
 
@@ -378,7 +377,7 @@ small_judges/bin/python tests/test_structural_checks.py  # code checks, unchange
 | `judges/structural_checks.py`, `judges/hybrid_judge.py` | the code checks and the hybrid judge (C) |
 | `harness/` | runs a judge over the test set (`run.py`, `configs/`, `progress.py`) |
 | `scripts/` | model server (`serve_vllm.sh`) and multi-GPU runs on Slurm |
-| `analysis/` | metrics, confidence intervals and the human-label comparison |
+| `analysis/` | metrics, confidence intervals, human-label comparison and figures; [`analysis/README.md`](analysis/README.md) has the detailed statistics and a fourth judge (D) |
 | `results/` | raw judge outputs per config and the tables `results_A.md` … `results_C.md`, `hand_labels.md` |
 | `tests/` | checks for the judge prompt and the code checks |
 | `third_party/agentpex/` | AgentPex source, unmodified (MIT license) |
