@@ -52,7 +52,12 @@ todo() { $PY harness/run.py --config "$CFG" --todo; }
 
 owner_alive() {   # claim dir holds the owning job id; "local" owners count as alive
     local o; o=$(cat "$1/owner" 2>/dev/null | cut -d@ -f1); o=${o%%-*}   # <job>-g1 -> <job>
-    [ -z "$o" ] && return 1
+    # no owner yet: the claimer is between mkdir and writing owner (workers starting together
+    # raced here and ran a trace twice, 2026-11-22); count a fresh claim as alive
+    if [ -z "$o" ]; then
+        [ $(( $(date +%s) - $(stat -c %Y "$1" 2>/dev/null || echo 0) )) -lt 120 ] && return 0
+        return 1
+    fi
     [ "$o" = local ] && return 0
     squeue -h -j "$o" -t R 2>/dev/null | grep -q .
 }

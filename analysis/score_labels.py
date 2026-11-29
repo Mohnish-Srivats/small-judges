@@ -64,15 +64,10 @@ def score(preds):
             **{k: ratio_ci(u[k]) for k in ("precision", "recall", "agree")}}
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--configs", nargs="*", default=["A", "B", "C", "D"])
-    ap.add_argument("--out", default=str(REPO / "results" / "hand_labels.md"))
-    args = ap.parse_args()
+def collect(configs):
+    """-> rows, skipped, systems {name: [(trace, rule, truth, pred)]}, abstain, missing"""
     rows, skipped = read_labels()
-
-    systems = {}             # name -> [(trace, rule, truth, pred)]
-    per_rule = defaultdict(dict)   # rule -> system -> (agree, n)
+    systems = {}
 
     # checker alone
     abstain = Counter()
@@ -89,7 +84,7 @@ def main():
     systems["Code checker (alone)"] = preds
 
     missing = {}
-    for cfg in args.configs:
+    for cfg in configs:
         if not (REPO / "results" / cfg).exists():
             continue
         V = verdicts(load(cfg)[1])
@@ -106,6 +101,16 @@ def main():
                 preds.append((r["trace"], rule, r["truth"], rule in v["flags"]))
             name = f"{cfg}, {'output' if judge == 'output_spec' else 'transition'} judge"
             systems[name], missing[name] = preds, miss
+    return rows, skipped, systems, abstain, missing
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--configs", nargs="*", default=["A", "B", "C", "D"])
+    ap.add_argument("--out", default=str(REPO / "results" / "hand_labels.md"))
+    args = ap.parse_args()
+    rows, skipped, systems, abstain, missing = collect(args.configs)
+    per_rule = defaultdict(dict)   # rule -> system -> (agree, n)
 
     for name, preds in systems.items():
         for _, rule, truth, pred in preds:

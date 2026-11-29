@@ -14,3 +14,6 @@ langfuse>=2.0.0
 
 # hand-labelling sheet (data/build_label_sheet.py)
 openpyxl>=3.1
+
+# figures (analysis/plots.py)
+matplotlib>=3.9

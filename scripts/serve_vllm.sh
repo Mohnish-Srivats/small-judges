@@ -5,6 +5,11 @@
 #   gpt-oss-120b (~65 GB) needs both A100-40GBs, split by tensor parallelism:
 #   GPU_UTIL=0.97 scripts/serve_vllm.sh openai/gpt-oss-120b gpt-oss-120b 8000 0,1 65536
 #   (its weights take 34.4 GiB per card, so the default 0.90 cap leaves no KV cache)
+#   On one H200 (Config D, 2026-11-22) it fits on a single GPU; force the kernels A used on the
+#   A100s (vLLM picks others on Hopper), and skip the DeepGEMM warm-up (deep_gemm isn't installed;
+#   speed only, outputs unaffected):
+#   VLLM_USE_DEEP_GEMM=0 VLLM_EXTRA="--moe-backend marlin --attention-backend TRITON_ATTN" \
+#     scripts/serve_vllm.sh openai/gpt-oss-120b gpt-oss-120b 8000 0 65536
 # Weights live in the IVC group model dir (one HF_HOME per model family);
 # compile caches are per user on PetaLibrary (home has a 2 GB quota).
 set -euo pipefail
