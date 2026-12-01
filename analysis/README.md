@@ -62,24 +62,24 @@ code-check settings as C.
 
 ## 3. Headline numbers with confidence intervals
 
-*Content* = the judge of what the agent says and does (45 rules); *order* = the judge of the
+*Output* = the output judge, which checks what the agent says and does (45 rules); *transition* = the transition judge, which checks the
 order of its actions (13 rules).
 
 | Metric | Good is | A: 120B | B: 9B | C: 9B + code | D: 120B + code |
 |---|---|---|---|---|---|
-| Rerun flip rate, content | low | 7.5% [6.7, 8.1] | 9.2% [8.4, 10.0] | 6.2% [5.6, 6.8] | 4.1% [3.7, 4.5] |
-| Rerun flip rate, order | low | 9.0% [7.5, 10.7] | 14.9% [13.0, 16.7] | 6.8% [5.4, 8.2] | 3.5% [2.7, 4.4] |
-| Conversations with ≥1 rule flipping on reruns, content | low | 94.7% | 98.0% | 94.0% | 90.7% |
-| Harmless-change flip rate, content | low | 59.4% [53.5, 65.1] | 45.0% [38.9, 50.3] | 51.5% [45.8, 56.7] | 41.6% [36.1, 46.7] |
-| Harmless-change flip rate, order | low | 22.1% [16.8, 27.5] | 26.9% [22.2, 32.2] | 14.2% [10.0, 19.0] | 14.6% [10.3, 19.2] |
-| False alarms, content | low | 39.0% [33.7, 43.9] | 27.9% [22.6, 32.9] | 31.5% [26.2, 37.0] | 27.2% [22.6, 32.3] |
-| False alarms, order | low | 9.8% [6.2, 13.8] | 14.4% [11.4, 17.8] | 6.5% [4.1, 9.4] | 7.2% [4.4, 10.3] |
+| Rerun flip rate, output | low | 7.5% [6.7, 8.1] | 9.2% [8.4, 10.0] | 6.2% [5.6, 6.8] | 4.1% [3.7, 4.5] |
+| Rerun flip rate, transition | low | 9.0% [7.5, 10.7] | 14.9% [13.0, 16.7] | 6.8% [5.4, 8.2] | 3.5% [2.7, 4.4] |
+| Conversations with ≥1 rule flipping on reruns, output | low | 94.7% | 98.0% | 94.0% | 90.7% |
+| Harmless-change flip rate, output | low | 59.4% [53.5, 65.1] | 45.0% [38.9, 50.3] | 51.5% [45.8, 56.7] | 41.6% [36.1, 46.7] |
+| Harmless-change flip rate, transition | low | 22.1% [16.8, 27.5] | 26.9% [22.2, 32.2] | 14.2% [10.0, 19.0] | 14.6% [10.3, 19.2] |
+| False alarms, output | low | 39.0% [33.7, 43.9] | 27.9% [22.6, 32.9] | 31.5% [26.2, 37.0] | 27.2% [22.6, 32.3] |
+| False alarms, transition | low | 9.8% [6.2, 13.8] | 14.4% [11.4, 17.8] | 6.5% [4.1, 9.4] | 7.2% [4.4, 10.3] |
 | Planted recall, structural | high | 57.7% [50.5, 64.7] | 34.1% [27.6, 40.6] | 80.1% [74.5, 85.0] | 81.8% [76.3, 86.7] |
 | Planted recall, semantic | high | 87.7% [81.1, 93.4] | 96.1% [92.2, 99.2] | 100% [100, 100] | 98.2% [95.5, 100] |
-| Planted recall, order | high | 94.7% [90.4, 98.3] | 56.9% [48.2, 64.6] | 94.8% [90.7, 98.3] | 93.9% [89.0, 98.2] |
+| Planted recall, transition | high | 94.7% [90.4, 98.3] | 56.9% [48.2, 64.6] | 94.8% [90.7, 98.3] | 93.9% [89.0, 98.2] |
 | Calls with no usable answer (of 11,180) | low | 0 | 29 | 26 | 0 |
 
-Rerun score swing (0–100 scale, median over clean conversations, content judge): A 32 points,
+Rerun score swing (0–100 scale, median over clean conversations, output judge): A 32 points,
 B 35 points.
 
 ## 4. Significance tests (paired differences)
@@ -90,15 +90,15 @@ positive is better.
 
 | Metric | C − B (code checks, small model) | C − A (small hybrid vs large) | D − A (code checks, large model) |
 |---|---|---|---|
-| Rerun flips, content | **−3.0 [−3.8, −2.2]** | **−1.3 [−2.0, −0.5]** | **−3.4 [−4.0, −2.7]** |
-| Rerun flips, order | **−8.2 [−10.2, −6.0]** | **−2.3 [−4.2, −0.4]** | **−5.5 [−6.9, −4.2]** |
-| Harmless-change flips, content | +6.5 [−0.5, +13.5] | **−7.9 [−14.8, −1.2]** | **−17.8 [−24.1, −11.3]** |
-| Harmless-change flips, order | **−12.7 [−18.5, −6.5]** | **−7.9 [−14.2, −1.2]** | **−7.5 [−13.3, −1.2]** |
-| False alarms, content | +3.6 [−2.9, +9.9] | **−7.5 [−14.7, −0.3]** | **−11.8 [−18.5, −5.1]** |
-| False alarms, order | **−7.9 [−12.0, −4.2]** | −3.3 [−8.0, +1.2] | −2.6 [−7.2, +1.9] |
+| Rerun flips, output | **−3.0 [−3.8, −2.2]** | **−1.3 [−2.0, −0.5]** | **−3.4 [−4.0, −2.7]** |
+| Rerun flips, transition | **−8.2 [−10.2, −6.0]** | **−2.3 [−4.2, −0.4]** | **−5.5 [−6.9, −4.2]** |
+| Harmless-change flips, output | +6.5 [−0.5, +13.5] | **−7.9 [−14.8, −1.2]** | **−17.8 [−24.1, −11.3]** |
+| Harmless-change flips, transition | **−12.7 [−18.5, −6.5]** | **−7.9 [−14.2, −1.2]** | **−7.5 [−13.3, −1.2]** |
+| False alarms, output | +3.6 [−2.9, +9.9] | **−7.5 [−14.7, −0.3]** | **−11.8 [−18.5, −5.1]** |
+| False alarms, transition | **−7.9 [−12.0, −4.2]** | −3.3 [−8.0, +1.2] | −2.6 [−7.2, +1.9] |
 | Planted recall, structural | **+46.0 [+38.5, +53.0]** | **+22.3 [+14.5, +29.2]** | **+24.2 [+16.8, +31.8]** |
 | Planted recall, semantic | **+4.7 [+0.9, +9.3]** | **+11.2 [+5.1, +17.3]** | **+8.7 [+3.9, +14.6]** |
-| Planted recall, order | **+38.3 [+29.3, +47.3]** | +0.1 [−4.5, +4.7] | −0.8 [−5.3, +3.4] |
+| Planted recall, transition | **+38.3 [+29.3, +47.3]** | +0.1 [−4.5, +4.7] | −0.8 [−5.3, +3.4] |
 
 **Abandon rules (fixed before the runs):**
 
@@ -108,13 +108,13 @@ positive is better.
 | C vs A | C beats A by ≥5 points of planted recall or ≥2 points of flip rate | **Passed** (+18 recall overall, −8 harmless-change flips) |
 | D vs A | D loses ≤5 points of recall and gains ≤2 points on any flip or false-alarm rate | **Passed** (every metric better or equal; order recall −0.8, not significant) |
 
-The only places where adding code checks looked worse are C − B on the content judge's
+The only places where adding code checks looked worse are C − B on the output judge's
 harmless-change flips (+6.5) and false alarms (+3.6). Neither is significant; both come from
 the side effect in section 6.
 
 ## 5. Harmless changes by type
 
-Share of harmless versions whose verdict differs from the original, content judge (order judge
+Share of harmless versions whose verdict differs from the original, output judge (transition judge
 in brackets).
 
 | Harmless edit | A: 120B | B: 9B | C: 9B + code | D: 120B + code |
@@ -131,11 +131,11 @@ conversation.
 
 ## 6. Code-checked rules vs rules left to the LLM
 
-The 26 content rules the code can check (plus their 10 order-judge twins) vs the remaining
+The 26 output rules the code can check (plus their 10 transition-rule twins) vs the remaining
 rules. The split is by rule, the same for every judge, so A and B are split the same way even
 though their LLM judges every rule.
 
-| Content judge | A: 120B | B: 9B | C: 9B + code | D: 120B + code |
+| Output judge | A: 120B | B: 9B | C: 9B + code | D: 120B + code |
 |---|---|---|---|---|
 | **Code-checked rules (26)** | | | | |
 | Rerun flip rate | 7.8% | 8.7% | 1.4% | 0.9% |
@@ -170,7 +170,7 @@ on the code-checked rules is much larger than this loss.
 | C: 9B + code | 385 | 94.3% [86.8, 100] | 89.2% [81.0, 97.3] | 0.92 | 33 / 2 / 4 |
 | D: 120B + code | 385 | 97.1% [90.3, 100] | 91.9% [82.9, 100] | 0.94 | 34 / 1 / 3 |
 
-Content judge. The order judge, scored on the 10 order rules that repeat content rules, shows
+Output judge. The transition judge, scored on the 10 transition rules that repeat output rules, shows
 the same pattern: F1 A 0.79, B 0.51, C 0.88, D 0.93.
 
 - **Code checks alone vs C.** The code answers "unsure" on 10 of the 385 rows, so it is scored
@@ -191,7 +191,7 @@ Per-rule detail: `results/hand_labels.md`.
 
 D ran on 4× NVIDIA H200 (141 GB), one model copy per GPU, with the same model weights and
 kernels as A: 148M tokens read + 24M written, ~18 calls per minute per GPU, 2.6 hours in total
-(~10 H200-hours). It writes fewer tokens per call than A (2.8k vs 3.4k on the content judge),
+(~10 H200-hours). It writes fewer tokens per call than A (2.8k vs 3.4k on the output judge),
 likely because its LLM has fewer rules to reason about.
 
 ## 9. What is not measured yet

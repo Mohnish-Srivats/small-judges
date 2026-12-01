@@ -137,8 +137,9 @@ significance tests are in [`analysis/README.md`](analysis/README.md).
   benchmark AgentPex used: 50 each from three agents (Claude 3.7 Sonnet, GPT-4.1 and o4-mini),
   about a third of them successful, as in the AgentPex study. We use the airline domain only,
   because the code checks are written by hand for its policy.
-- **Rules:** 58 rules extracted from the airline policy with AgentPex's own code (45 about what
-  the agent says or does, 13 about the order of its actions).
+- **Rules:** 58 rules extracted from the airline policy with AgentPex's own code (45 *output rules*
+  about what the agent says or does, checked by the **output judge**, and 13 *transition rules*
+  about the order of its actions, checked by the **transition judge**).
 - **Test set:** the 150 conversations become **1,118 versions** (150 original, 584 with
   harmless changes, 384 with planted violations). Every judge sees exactly the same files.
 - **Human labels:** 15 original conversations × 26 mechanical rules = 385 labelled decisions,
@@ -160,20 +161,21 @@ in the code checks. Because we use open models instead of GPT-5-mini, our result
 
 ### Compute
 
-All judges ran locally with the vLLM inference server. Estimated on a single A100 GPU (the
-120B model needs the 80 GB version; the 9B model fits in 40 GB):
+All judges ran locally with the vLLM inference server. Estimated on two NVIDIA A100 40 GB GPUs:
 
 | | A: 120B | B: 9B | C: 9B + code |
 |---|---|---|---|
-| Judge calls | 11,180 | 11,180 | 11,180 |
+| How the 2 GPUs are used | one model copy split across both | one model copy per GPU, two running side by side | one model copy per GPU, two running side by side |
+| Judge calls (1,118 versions × 2 judges × 5 reruns) | 11,180 | 11,180 | 11,180 |
 | Tokens (read + written) | 151M + 32M | 170M + 68M | 171M + 64M |
-| Time on one A100 | ~37 h | ~51 h | ~45 h |
-| GPU time per judge call | ~12 s | ~16 s | ~14 s |
+| Time on 2 A100s | **~19 h** | **~26 h** | **~22.5 h** |
+| Total GPU-hours | ~37 | ~51 | ~45 |
 | API cost | $0 | $0 | $0 |
 
-Both models reason before answering, writing 2–7k tokens per call, most of it reasoning. The
-small model writes more of it, so it is **not faster per call**; its cost advantage is that it
-fits on one smaller GPU and needs no paid API.
+The 120B model needs both cards just to fit in memory; the 9B model fits on one, so the two
+cards can each run a copy. Both models reason before answering, writing 2–7k tokens per call,
+most of it reasoning. The small model writes more of it, so it is **not faster per call**; its
+cost advantage is that it needs less GPU memory and no paid API.
 
 ---
 
@@ -181,20 +183,20 @@ fits on one smaller GPU and needs no paid API.
 
 ### Headline numbers
 
-Rows marked *rule-content* are for the judge that checks what the agent says and does; *order*
-is for the judge that checks the order of its actions.
+*Output* rows are for the **output judge**, which checks what the agent says and does;
+*transition* rows are for the **transition judge**, which checks the order of its actions.
 
 | Metric | Good is | A: 120B | B: 9B | C: 9B + code (ours) |
 |---|---|---|---|---|
-| Rerun flip rate, rule-content | low | 7.5% | 9.2% | **6.2%** |
-| Rerun flip rate, order | low | 9.0% | 14.9% | **6.8%** |
-| Harmless-change flip rate, rule-content | low | 59.4% | **45.0%** | 51.5% |
-| Harmless-change flip rate, order | low | 22.1% | 26.9% | **14.2%** |
-| False alarms, rule-content | low | 39.0% | **27.9%** | 31.5% |
-| False alarms, order | low | 9.8% | 14.4% | **6.5%** |
+| Rerun flip rate, output | low | 7.5% | 9.2% | **6.2%** |
+| Rerun flip rate, transition | low | 9.0% | 14.9% | **6.8%** |
+| Harmless-change flip rate, output | low | 59.4% | **45.0%** | 51.5% |
+| Harmless-change flip rate, transition | low | 22.1% | 26.9% | **14.2%** |
+| False alarms, output | low | 39.0% | **27.9%** | 31.5% |
+| False alarms, transition | low | 9.8% | 14.4% | **6.5%** |
 | Planted recall, structural | high | 57.7% | 34.1% | **80.1%** |
 | Planted recall, semantic | high | 87.7% | 96.1% | **100%** |
-| Planted recall, order | high | 94.7% | 56.9% | **94.8%** |
+| Planted recall, transition | high | 94.7% | 56.9% | **94.8%** |
 
 Bold marks the best value. Confidence intervals: [`analysis/README.md`](analysis/README.md).
 
@@ -218,10 +220,10 @@ though it uses a model 13× smaller:
 
 | After a harmless edit… | A: 120B, LLM only | C: 9B + code checks (ours) | Difference |
 |---|---|---|---|
-| the verdict changes (content judge) | 59% | 52% | **−8 points** |
-| the verdict changes (order judge) | 22% | 14% | **−8 points** |
-| a violation is reported that is not there (content judge) | 39% | 32% | **−8 points** |
-| a violation is reported that is not there (order judge) | 10% | 7% | −3 points |
+| the verdict changes (output judge) | 59% | 52% | **−8 points** |
+| the verdict changes (transition judge) | 22% | 14% | **−8 points** |
+| a violation is reported that is not there (output judge) | 39% | 32% | **−8 points** |
+| a violation is reported that is not there (transition judge) | 10% | 7% | −3 points |
 
 **Bold** = a statistically significant difference. C changes its verdict
 less often than A on every one of the four kinds of harmless edit.
@@ -232,7 +234,7 @@ customer said, what the booking data shows), and a harmless edit such as renamin
 rewording a message does not change those facts. On these mechanical rules alone, the gap is
 large:
 
-| On the mechanical rules only (content judge), after a harmless edit… | A: 120B, LLM only | C: 9B + code checks (ours) |
+| On the mechanical rules only (output judge), after a harmless edit… | A: 120B, LLM only | C: 9B + code checks (ours) |
 |---|---|---|
 | the verdict changes | 43% | 7% |
 | a violation is reported that is not there | 25% | 3% |
@@ -252,14 +254,14 @@ judgement**, catching 96% of planted opinions.
 **C vs B (same 9B model, code checks added):**
 - Catches **46 points more** planted structural violations (34% → 80%) and twice as many real
   ones (F1 0.51 → 0.92).
-- Rerun flips drop on both judges, and the order judge's harmless-change flips and false alarms
+- Rerun flips drop on both judges, and the transition judge's harmless-change flips and false alarms
   drop too. All of these differences are statistically significant.
 - On the mechanical rules alone, the code takes harmless-change flips from 27.7% to 7.4% and
   rerun flips from 8.7% to 1.4%.
 
 **C vs A (our small hybrid vs the large LLM-only judge):** C is as good or better on every metric. The
 gains in planted recall (+18 points), rerun flips, harmless-change flips and false alarms on the
-rule-content judge are all statistically significant; on the order judge C matches A's recall and is steadier.
+output judge are all statistically significant; on the transition judge C matches A's recall and is steadier.
 
 **One side effect.** On the rules left to the LLM, C is *less* stable than B: harmless edits
 change those verdicts 47% of the time (B: 26%). Almost all of it comes from one rule, *do not
@@ -272,7 +274,7 @@ more often:
 | reported on some reruns but not others | 70 | 78 | 95 |
 
 Many verdicts then sit right at the majority line and flip. This also inflates C's 100% recall
-on planted opinions. It is why C's overall harmless-change flip rate on the rule-content judge
+on planted opinions. It is why C's overall harmless-change flip rate on the output judge
 is 6.5 points above B's, a difference small enough to be noise.
 
 ### Did the idea survive? (our pre-set abandon rules)
