@@ -123,21 +123,21 @@ significance tests are in [`analysis/README.md`](analysis/README.md).
 
 ### Compute
 
-Estimated on two NVIDIA A100 40 GB GPUs:
+All judges ran locally with the vLLM inference server on NVIDIA A100 40 GB GPUs. The 120B model
+needs two of them just to fit in memory; the 9B model fits on one.
 
 | | A: 120B | B: 9B | C: 9B + code |
 |---|---|---|---|
-| How the 2 GPUs are used | one model copy split across both | one model copy per GPU, two running side by side | one model copy per GPU, two running side by side |
+| GPUs | 2× A100 40 GB (one model split across both) | 1× A100 40 GB | 1× A100 40 GB |
 | Judge calls (1,118 versions × 2 judges × 5 reruns) | 11,180 | 11,180 | 11,180 |
 | Tokens (read + written) | 151M + 32M | 170M + 68M | 171M + 64M |
-| Time on 2 A100s | **~19 h** | **~26 h** | **~22.5 h** |
-| Total GPU-hours | ~37 | ~51 | ~45 |
+| GPU-hours (GPUs × time) | ~37 | ~51 | ~45 |
 | API cost | $0 | $0 | $0 |
 
-The 120B model needs both cards just to fit in memory; the 9B model fits on one, so the two
-cards can each run a copy. Both models reason before answering, writing 2–7k tokens per call,
-most of it reasoning. The small model writes more of it, so it is **not faster per call**; its
-cost advantage is that it needs less GPU memory and no paid API.
+The 9B model needs half the hardware, but it runs longer: both models reason before answering
+(2–7k tokens per call, mostly reasoning), and the small model writes more of it, so it is **not
+faster per call** and uses more GPU-hours in total. Its cost advantage is that it needs a single
+smaller GPU and no paid API.
 
 ---
 
