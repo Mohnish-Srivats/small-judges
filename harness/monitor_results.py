@@ -1,8 +1,8 @@
 """How far a config run has got: calls done / left, per-node speed, errors, and an ETA.
 
-    small_judges/bin/python harness/progress.py                 # A
-    small_judges/bin/python harness/progress.py --config B
-    watch -n 60 small_judges/bin/python harness/progress.py     # live
+    small_judges/bin/python harness/monitor_results.py                 # A
+    small_judges/bin/python harness/monitor_results.py --config B
+    watch -n 60 small_judges/bin/python harness/monitor_results.py     # live
 """
 import argparse
 import json

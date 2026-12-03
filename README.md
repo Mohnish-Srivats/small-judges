@@ -304,7 +304,7 @@ small_judges/bin/python harness/run.py --config harness/configs/C.yaml --pilot  
 small_judges/bin/python harness/run.py --config harness/configs/C.yaml           # full run
 ```
 On a Slurm cluster, `scripts/run_config.sbatch` splits a run over many GPUs (see its header);
-`harness/progress.py --config C` shows how much is done.
+`harness/monitor_results.py --config C` shows how much is done.
 
 **5. Tables**
 ```bash
@@ -329,7 +329,7 @@ small_judges/bin/python tests/test_structural_checks.py  # code checks, unchange
 | `perturb/` | code that makes the harmless changes and plants the violations |
 | `judges/llm_judge.py` | the LLM judge: AgentPex's prompts, plus a list of violated rule numbers |
 | `judges/structural_checks.py`, `judges/hybrid_judge.py` | the code checks and the hybrid judge (C) |
-| `harness/` | runs a judge over the test set (`run.py`, `configs/`, `progress.py`) |
+| `harness/` | runs a judge over the test set (`run.py`, `configs/`, `monitor_results.py`) |
 | `scripts/` | model server (`serve_vllm.sh`) and multi-GPU runs on Slurm |
 | `analysis/` | metrics, confidence intervals, human-label comparison and figures; [`analysis/README.md`](analysis/README.md) has the detailed statistics and a fourth judge (D) |
 | `results/` | raw judge outputs per config and the tables `results_A.md` … `results_C.md`, `hand_labels.md` |

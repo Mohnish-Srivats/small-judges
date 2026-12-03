@@ -1,5 +1,5 @@
-# Config A as run: AgentPex's judges with gpt-oss-120b, the free local stand-in for GPT-5-mini
-# (A_gpt5mini.yaml), on both A100s (scripts/serve_vllm.sh). Same prompts, rules and variants.
+# Config A: AgentPex's judges with gpt-oss-120b, an open local stand-in for GPT-5-mini,
+# on both A100s (scripts/serve_vllm.sh). Same prompts, rules and variants as every config.
 name: A
 model: gpt-oss-120b
 base_url: http://localhost:8000/v1

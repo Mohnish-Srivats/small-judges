@@ -27,8 +27,6 @@ data/raw/
 # Run logs (vLLM server, extraction)
 results/logs/
 
-# Per-call judge results (raw answers, ~60 MB per full run); results/results.md is committed
-results/*/calls.jsonl
 
 # Run bookkeeping (which worker claimed which trace); not needed after a run
 results/*/claims/
