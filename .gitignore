@@ -11,9 +11,8 @@ small_judges/
 # AgentPex LLM cache
 llm_cache.db
 
-# Large data (keep folder structure via .gitkeep)
-data/raw/*
-!data/raw/.gitkeep
+# Large data (created by data/download_tau2.sh)
+data/raw/
 
 .DS_Store
 
@@ -30,3 +29,6 @@ results/logs/
 
 # Per-call judge results (raw answers, ~60 MB per full run); results/results.md is committed
 results/*/calls.jsonl
+
+# Run bookkeeping (which worker claimed which trace); not needed after a run
+results/*/claims/

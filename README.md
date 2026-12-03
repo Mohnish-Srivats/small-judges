@@ -351,7 +351,7 @@ HF_FAMILY=qwen VLLM_EXTRA="--reasoning-parser qwen3" \
 small_judges/bin/python harness/run.py --config harness/configs/C.yaml --pilot   # 30-conversation pilot
 small_judges/bin/python harness/run.py --config harness/configs/C.yaml           # full run
 ```
-On a Slurm cluster, `scripts/shard_job.sbatch` splits a run over many GPUs (see its header);
+On a Slurm cluster, `scripts/run_config.sbatch` splits a run over many GPUs (see its header);
 `harness/progress.py --config C` shows how much is done.
 
 **5. Tables**

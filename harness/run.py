@@ -125,7 +125,7 @@ def main():
     out.parent.mkdir(parents=True, exist_ok=True)
 
     done, exhausted = call_status(out.parent, cfg.get("max_parse_attempts", MAX_PARSE_ATTEMPTS))
-    if args.todo:                                   # used by scripts/shard_worker.sh
+    if args.todo:                                   # used by scripts/run_config_worker.sh
         left = Counter(v["label"]["trace_id"] for v in variants for j in cfg["judges"] for k in range(reruns)
                        if (v["variant_id"], j, k) not in done | exhausted)
         for t, n in left.most_common():

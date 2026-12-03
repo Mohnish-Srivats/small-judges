@@ -12,7 +12,6 @@ verdicts on these traces are already saved.
 |---|---|
 | `label_sheet_1.xlsx` | **The labels**: traces 01–15 filled in (sheet **Labels**); **Traces** lists the traces, **Rules** explains each rule |
 | `label_sheet.xlsx` | The blank template (30 traces × 26 rules = 780 rows), as generated |
-| `label_sheet_2.xlsx` | Optional second labeller, for agreement: within the 15 labelled traces this is traces 01, 04, 07, 10, 13 |
 | `traces/NN.md` | Trace NN in readable form (open in VS Code, then *Open Preview*, Ctrl+Shift+V). `[k]` = message number |
 | `policy.md` | The policy the agent was given. The current time is **2024-05-15 15:00:00 EST** |
 
@@ -23,8 +22,7 @@ is labelled once, under the O id ("Also covers" column).
 **How to fill it in**
 
 1. **Do not look at any judge or checker output first**: not `results/`, not the spreadsheets of
-   earlier runs. The labels must be your own reading of the trace. (The second labeller also must
-   not open `label_sheet_1.xlsx`.)
+   earlier runs. The labels must be your own reading of the trace.
 2. Open `traces/NN.md` and read the whole conversation once. Note what the agent did: booked,
    changed flights, changed cabin, added bags, changed passengers, cancelled, transferred, sent
    compensation.

@@ -47,7 +47,7 @@ MODELS = {"claude-3-7-sonnet": "Claude 3.7 Sonnet", "gpt-4.1": "GPT-4.1", "o4-mi
 # ---------------------------------------------------------------- load
 
 def load(config):
-    # calls.jsonl plus one calls_<job>_<n>.jsonl per sharded worker (scripts/shard_worker.sh)
+    # calls.jsonl plus one calls_<job>_<n>.jsonl per sharded worker (scripts/run_config_worker.sh)
     rows = [json.loads(line) for f in sorted((REPO / "results" / config).glob("calls*.jsonl"))
             for line in open(f) if line.strip()]
     labels = {}
