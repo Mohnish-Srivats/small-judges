@@ -2,9 +2,7 @@
 
 **Neelima Prasad and Mohnish Srivats Ramesh** · CSCI 5942 Mega Assignment
 
-AI agents are now graded by other AI models ("LLM judges"). We show that a widely used judge
-gives different grades when simply rerun or when the conversation is edited in harmless ways,
-and that a **small model running on our own GPU, combined with simple code checks**, grades
+AI agents are now graded by other AI models ("LLM judges") for both outcomes and following procedures. We show that a widely used judge that scores procedures, gives different grades when simply rerun or when the conversation is edited in harmless ways,and that a **small model running on our own GPU, combined with simple code checks**, grades
 more consistently and catches more rule violations than the large model alone.
 
 **Contents:** [1. Problem](#1-problem-and-research-question) ·
@@ -16,40 +14,30 @@ more consistently and catches more rule violations than the large model alone.
 
 ## 1. Problem and research question
 
-**AI agents have to follow rules, and nobody checks whether they do.** Companies increasingly
-deploy *agents*: language models that carry out multi-step tasks by talking to customers and
-calling tools. An airline support agent, for example, must verify a customer's identity before
-cancelling a booking and must ask for confirmation before changing it. These procedures are
-written into the agent's instructions. But most agent benchmarks, such as τ²-bench, only check
-whether the task *ended* correctly (was the booking cancelled?). An agent that broke its rules
-along the way can still get a perfect score.
+**AI agents have to follow rules, than just giving correct outcomes.** Companies increasingly
+deploy agents that carry out multi-step tasks. An airline support agent, for example, must verify a customer's identity before cancelling a booking and must ask for confirmation before changing it. These procedures are
+written into the agent's instructions, often via system prompts. But most agent benchmarks, such as τ²-bench, only check
+whether the task ended correctly. An agent that broke its rules along the way can still get a perfect score.
 
 **LLM judges are the current answer.** The closest existing work, AgentPex (Sharma et al., 2026),
 extracts the rules from an agent's instructions and asks an LLM judge (GPT-5-mini) to check each
 conversation against them. It found that **83% of the conversations τ²-bench scored as fully
-successful still broke at least one rule.**
+successful still broke at least one rule.**  
 
-**But a judge that relies only on an LLM has two problems:**
+**But a judge like AgentPex,that relies only on an LLM has two problems:**
 
 - **Trust.** An LLM can give a different answer every time it is asked. AgentPex runs its judge
-  once per conversation, with randomness turned on, and validates it against only 15 human
-  labels. Nobody knows how often its verdict would change on a rerun, or after an edit that
+  once per conversation, with randomness turned on. Nobody knows how often its verdict would change on a rerun, or after an edit that
   does not change the meaning of the conversation.
 - **Cost.** Every rule goes through a large paid model (~9 calls, ~77k tokens and ~139 s per
-  conversation), even rules that a few lines of code could check exactly, such as "no more than
+  conversation), even rules that a few lines of code could check deterministically, such as "no more than
   5 passengers per booking".
-
-**Why it matters.** If grades flip on a rerun, a team cannot tell whether a new agent is better
-than the old one, or whether it is safe to ship. If every check needs a large paid model,
-thorough evaluation is too expensive to run often.
 
 **Research questions**
 
-1. **Trust:** how stable and how accurate is an LLM-only judge like AgentPex's?
-2. **Cost:** can a small model on a single GPU replace it?
-3. **Our idea:** is a small model plus code checks both cheaper *and* more trustworthy?
-
-**Hypothesis:** code checks combined with a small LLM judge make evaluations better.
+1. **Trust:** How stable and how accurate is an LLM-only judge like AgentPex's?
+2. **Cost:** Can a small model on a single GPU replace it?
+3. **Our idea:** Can a small model plus code checks make it both cheaper and more trustworthy? (We are building on top of the rules of AgentPex's evaluations)
 
 ---
 
@@ -57,8 +45,8 @@ thorough evaluation is too expensive to run often.
 
 We built four things.
 
-**1. A test set that measures trust.** We take each agent conversation and make up to 8 altered
-copies of it. Some changes are **harmless** and should not change the grade. Others **plant a
+**1. A pertubration test set that measures trust.** We take each agent conversation and make up to 8 altered
+copies of it. Some changes are **harmless** and should not change the grade. Others, **plant a
 violation**, so we know for certain the judge should catch it.
 
 | Change | Example | What a good judge does |
@@ -76,31 +64,16 @@ The first three planted violations break mechanical rules (*structural*); the op
 judgement (*semantic*).
 
 **2. Human labels of real violations.** Planted violations tell us whether a judge catches the
-mistakes *we* introduced, but those may be easier, or closer to what our code looks for, than
-the mistakes agents really make. So a team member read 15 original conversations and marked,
+mistakes we introduced, but those may be easier, or closer to what our code looks for, than
+the mistakes agents really make. So we manually read 15 original conversations and marked,
 rule by rule, which rules the agent actually broke, before looking at any judge's output. This
-gives an independent answer key: we score every judge, and the code checks on their own, against
-it. (AgentPex itself was checked against only 15 human labels in total.)
+gives an independent answer key where we score every judge, and the code checks on their own, against
+it. 
 
-**3. A hybrid judge.** Many of the agent's rules are mechanical: whether they were followed can
-be read straight off the conversation and the data the agent's tools returned. We moved those
-rules out of the LLM and into Python code. The rest need judgement and stay with the LLM.
+**3. A hybrid judge.** We split the rules of AgentPex's evaluations into 2 categories - Structural and Semantic. Any rule that can be determined with a simple code check are classified as structural. Non-deterministic rules that requires an LLM to judge are semantic.
 
-| Rules checked by code | What the code checks |
-|---|---|
-| **Message format** | the agent makes one action at a time; it does not talk to the customer in the same message as an action; it follows the exact steps for transferring to a human |
-| **Confirmation and identity** | before any booking change, the agent lists the details and gets an explicit "yes"; it only uses a customer ID the customer gave |
-| **Booking limits** | at most 5 passengers; the same cabin on every flight; at most 1 travel certificate, 1 credit card and 3 gift cards; payment methods already on the customer's profile |
-| **Changes and cancellations** | no changes to basic-economy tickets; no cabin change once a flight has been flown; bags can be added but not removed; no insurance added after booking; the number of passengers stays the same; if part of the trip has already been flown, the agent transfers to a human; cancellation only when the booking qualifies (made in the last 24 hours, flight cancelled by the airline, business class, or covered by insurance) |
-| **Baggage** | free bags match the customer's membership level and cabin; each extra bag costs $50 |
-| **Compensation** | only eligible customers (silver or gold members, insured, or flying business) are compensated, with the correct certificate amount for a cancelled or delayed flight |
-
-| Rules left to the LLM (examples) |
-|---|
-| do not invent information or give personal opinions; refuse requests that break the policy; transfer to a human only when necessary; do not add bags the customer does not need; ask whether the customer wants travel insurance; ask the reason for a cancellation; do not offer compensation unless asked, and confirm the facts first |
-
-Code handles 36 of the 58 rules. For each one it answers *broken*, *followed*, *does not apply*
-or *unsure*; when it is unsure, the rule goes back to the LLM. The LLM receives AgentPex's own
+Code(structural) handles 36 of the 58 rules. For each one it answers *broken*, *followed*, *does not apply*
+or *unsure*. When it is unsure, the rule goes back to the LLM. The LLM receives AgentPex's own
 prompt, listing only the rules the code did not decide. The final verdict combines both.
 
 **4. An evaluation harness.** It runs each judge on every conversation and altered copy, **5
@@ -133,13 +106,9 @@ significance tests are in [`analysis/README.md`](analysis/README.md).
 
 ### Data
 
-- **Agent conversations:** 150 airline customer-service conversations from τ²-bench, the
-  benchmark AgentPex used: 50 each from three agents (Claude 3.7 Sonnet, GPT-4.1 and o4-mini),
-  about a third of them successful, as in the AgentPex study. We use the airline domain only,
+- **Agent conversations:** 150 airline customer-service conversations from τ²-bench. We use the airline domain only,
   because the code checks are written by hand for its policy.
-- **Rules:** 58 rules extracted from the airline policy with AgentPex's own code (45 *output rules*
-  about what the agent says or does, checked by the **output judge**, and 13 *transition rules*
-  about the order of its actions, checked by the **transition judge**).
+- **Rules:** 58 rules extracted from the airline policy with AgentPex's own code (45 *output rules* and 13 *transition rules*).
 - **Test set:** the 150 conversations become **1,118 versions** (150 original, 584 with
   harmless changes, 384 with planted violations). Every judge sees exactly the same files.
 - **Human labels:** 15 original conversations × 26 mechanical rules = 385 labelled decisions,
@@ -149,19 +118,12 @@ significance tests are in [`analysis/README.md`](analysis/README.md).
 
 | Judge | Model | Why we chose it |
 |---|---|---|
-| A (large) | **gpt-oss-120b** (OpenAI, open weights, 120B parameters) | the open-weights counterpart of AgentPex's judge, GPT-5-mini: also an OpenAI model that reasons before answering. Because we run it ourselves, reruns are not affected by a hosted service silently changing versions or batching requests |
-| B, C (small) | **Qwen3.5-9B** (Alibaba, open weights, 9B parameters) | 13× smaller, fits on a single GPU, also reasons before answering, and reliably returns the answer format the judge prompt asks for |
-
-**Why the comparison is fair.** Both models reason before answering, and the judge's verdict is
-read only from the final answer. Both get AgentPex's own prompts, the same 58 rules, the same
-1,118 test files, the same randomness setting AgentPex uses (temperature 1.0), 5 reruns, and the
-same serving software and settings. So A and B differ only in the model, and B and C differ only
-in the code checks. Because we use open models instead of GPT-5-mini, our results describe
-**AgentPex's method**, not its published numbers.
+| A (large) | **gpt-oss-120b** (OpenAI, open weights, 120B parameters) | The open-weights counterpart of AgentPex's judge, GPT-5-mini|
+| B, C (small) | **Qwen3.5-9B** (Alibaba, open weights, 9B parameters) | 13× smaller, fits on a single GPU|
 
 ### Compute
 
-All judges ran locally with the vLLM inference server. Estimated on two NVIDIA A100 40 GB GPUs:
+Estimated on two NVIDIA A100 40 GB GPUs:
 
 | | A: 120B | B: 9B | C: 9B + code |
 |---|---|---|---|
@@ -211,9 +173,9 @@ Bold marks the best value. Confidence intervals: [`analysis/README.md`](analysis
 Precision = share of the judge's flags that are real violations; recall = share of the real
 violations the judge found.
 
-### RQ1, trust: our hybrid judge is more stable than the LLM-only judge
+### RQ1, Trust: Our hybrid judge is more stable than the LLM-only judge
 
-The LLM-only judge (A) is not a reliable grader. Rerun it on the same conversation and, on 95%
+The LLM-only judge (A) is not 100% reliable. Rerun it on the same conversation and, on 95%
 of conversations, at least one rule's verdict changes; its 0–100 score moves by a median of
 **32 points**. Our hybrid judge (C) changes its verdict less often after harmless edits, even
 though it uses a model 13× smaller:
@@ -225,12 +187,8 @@ though it uses a model 13× smaller:
 | a violation is reported that is not there (output judge) | 39% | 32% | **−8 points** |
 | a violation is reported that is not there (transition judge) | 10% | 7% | −3 points |
 
-**Bold** = a statistically significant difference. C changes its verdict
-less often than A on every one of the four kinds of harmless edit.
-
 **Why it is more stable.** The mechanical rules are decided by code, and code gives the same
-answer every time. It reads facts from the conversation (which action came when, what the
-customer said, what the booking data shows), and a harmless edit such as renaming an ID or
+answer every time. It reads facts from the conversation, and a harmless edit such as renaming an ID or
 rewording a message does not change those facts. On these mechanical rules alone, the gap is
 large:
 
@@ -239,23 +197,20 @@ large:
 | the verdict changes | 43% | 7% |
 | a violation is reported that is not there | 25% | 3% |
 
-What still changes in C is the LLM part, on the rules that need judgement (see the side effect
+What still changes in C is the LLM part, on the rules that need judgement (addressed in limitations
 under RQ3).
 
-### RQ2, cost: a small LLM-only judge loses accuracy
+### RQ2, Cost: A small LLM-only judge loses accuracy
 
-On its own, as an LLM-only judge without code checks (B), the 9B model is **worse at mechanical
-rules**: it catches only 34% of planted structural violations (120B: 58%) and 38% of real ones
-(120B: 59%), and its verdicts change more between reruns. It is **as good or better at
-judgement**, catching 96% of planted opinions.
+The 9B model fits on one 40 GB GPU, while the 120B model needs two. But it writes about twice as many tokens, so judging the full test set takes an estimated 51 GPU-hours, against 37 for the 120B model. Adding code checks (C) lowers this to about 45.
 
-### RQ3, our hybrid judge: code checks win it back
+On its own, it is not a good enough replacement. It catches fewer planted structural violations (34% vs 58%) and fewer real ones (38% vs 59%). It does better on planted opinions (96% vs 88%).
+
+### RQ3, Our hybrid judge: code checks win it back
 
 **C vs B (same 9B model, code checks added):**
 - Catches **46 points more** planted structural violations (34% → 80%) and twice as many real
   ones (F1 0.51 → 0.92).
-- Rerun flips drop on both judges, and the transition judge's harmless-change flips and false alarms
-  drop too. All of these differences are statistically significant.
 - On the mechanical rules alone, the code takes harmless-change flips from 27.7% to 7.4% and
   rerun flips from 8.7% to 1.4%.
 
@@ -263,10 +218,9 @@ judgement**, catching 96% of planted opinions.
 gains in planted recall (+18 points), rerun flips, harmless-change flips and false alarms on the
 output judge are all statistically significant; on the transition judge C matches A's recall and is steadier.
 
-**One side effect.** On the rules left to the LLM, C is *less* stable than B: harmless edits
-change those verdicts 47% of the time (B: 26%). Almost all of it comes from one rule, *do not
-invent information or give opinions*. Given a shorter list of rules, the model reports it far
-more often:
+**One limitation.** On the rules left to the LLM, C is *less* stable than B: harmless edits
+change those verdicts 47% of the time (B is 26%). Almost all of it comes from one rule, *do not
+invent information or give opinions*.
 
 | Original conversations (of 150) where the "no opinions" rule is… | A | B | C |
 |---|---|---|---|
@@ -302,18 +256,16 @@ is 6.5 points above B's, a difference small enough to be noise.
 - Most accuracy numbers come from violations we planted. The real-violation check covers only
   15 conversations, and the labelling guide was written alongside the code checks, so the human
   and the code share one reading of each rule.
-- Part of every harmless-change flip rate is ordinary rerun noise; we have not yet measured how
+- Part of every harmless-change flip rate is ordinary rerun noise and we have not yet measured how
   much.
-- Airline only. The code checks are written by hand for this policy and would need rewriting
+- Airline traces only. The code checks are written by hand for this policy and would need rewriting
   for another domain.
 
 ---
 
 ## Appendix A: How to reproduce
 
-The selected conversations, frozen rules, test set, human labels and all judge outputs are in
-this repository, so **steps 1–2 can be skipped**. Start at step 3 to rerun a judge, or at step 5
-to rebuild the tables from the saved outputs. Config files: `harness/configs/A.yaml` (120B),
+Config files: `harness/configs/A.yaml` (120B),
 `B.yaml` (9B), `C.yaml` (9B + code checks).
 
 **0. Environment** (Python 3.12, NVIDIA GPU; details in `requirements.txt`)
